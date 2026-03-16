@@ -100,7 +100,7 @@ Cada core service tiene su propio proxy package con:
 
 ## 4. Diagrama de Flujo en el Ecosistema
 
-```mermaid
+::: mermaid
 graph TB
     subgraph ext ["us-ext-foh (Java 1.8 / SB 2.3)"]
         CTRL1["CashOutController"]
@@ -155,7 +155,7 @@ graph TB
     Q1 & Q2 -->|"Publish"| PUBSUB
 
     style ext fill:#ff6b6b,stroke:#e03131,color:#fff
-```
+:::
 
 ---
 
@@ -287,10 +287,10 @@ Cache directo via Jedis (no Spring Data Redis, no Foundation lib). Configuracion
 
 En v3, **us-ext-foh se elimina completamente**. Cada microservicio v3 integra directamente con los core services que necesita:
 
-```mermaid
+::: mermaid
 graph TB
     subgraph before ["ANTES: ext-foh como intermediario"]
-        EXT["us-ext-foh<br/>Java 1.8"] --> CS1["us-core-customer"]
+        EXT["us-ext-foh - Java 1.8"] --> CS1["us-core-customer"]
         EXT --> CS2["us-core-account"]
         EXT --> CS3["us-core-operation"]
         EXT --> CS4["us-core-user"]
@@ -315,7 +315,7 @@ graph TB
     style EXT fill:#ff6b6b,stroke:#e03131,color:#fff
     style P1 fill:#ff922b,stroke:#e8590c,color:#fff
     style B1 fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 ### 10.2 Estrategia de Migracion
 1. **Fase 1:** Identificar que core services usa cada MS v3

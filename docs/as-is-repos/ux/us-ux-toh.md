@@ -197,7 +197,7 @@ A diferencia del resto de microservicios del ecosistema que siguen un patron hom
 
 ## 4. Diagrama de Flujo
 
-```mermaid
+::: mermaid
 flowchart TB
     subgraph APP["App Tunki"]
         CLIENT[Mobile App]
@@ -208,20 +208,20 @@ flowchart TB
     end
 
     subgraph UX_TOH["us-ux-toh (BFF Legacy)"]
-        HC[HomeController<br/>GET /]
-        TC[TohController<br/>POST /toh/ahorroh/*]
+        HC[HomeController - GET /]
+        TC[TohController - POST /toh/ahorroh/*]
         SVC[AhorrohServiceImpl]
-        CACHE[CacheDataRedis<br/>@Cacheable TTL 150s]
-        THY[Thymeleaf<br/>home/index.html]
+        CACHE[CacheDataRedis - @Cacheable TTL 150s]
+        THY[Thymeleaf - home/index.html]
 
         subgraph PROXY_V1["Proxy v1 (gateway-foh)"]
             ARA[AhorrohRestAdapter]
-            ARC[AhorrohRestClient<br/>Retrofit POST]
+            ARC[AhorrohRestClient - Retrofit POST]
         end
 
         subgraph PROXY_V2["Proxy v2 (Apigee)"]
             AV2A[AhorrohV2Adapter]
-            AV2C[AhorrohRestClientV2<br/>Retrofit GET]
+            AV2C[AhorrohRestClientV2 - Retrofit GET]
             AFOH[AuthFohRestAdapter]
             AAUTH[AuthApigeeRestClient]
             PFOH[ProductFohRestAdapter]
@@ -230,24 +230,24 @@ flowchart TB
 
         subgraph CUSTOMER["Customer Service"]
             CCA[CustomerRestClientAdapter]
-            CRC[CustomerRestClient<br/>Retrofit GET]
+            CRC[CustomerRestClient - Retrofit GET]
         end
     end
 
     subgraph DB["Persistencia"]
-        MYSQL[(MySQL<br/>us_ux_toh<br/>HikariCP 2-10)]
-        REDIS[(Redis<br/>Jedis)]
+        MYSQL[(MySQL - us_ux_toh - HikariCP 2-10)]
+        REDIS[(Redis - Jedis)]
     end
 
     subgraph GATEWAYS["Servicios Gateway"]
-        GW_FOH[us-gateway-foh<br/>:8080]
-        GW_AUTH[us-gateway-auth-foh<br/>:8080]
-        GW_QPROD[us-gateway-qproducts-toh<br/>:8080]
-        GW_QAHR[us-gateway-qry-ahorroh<br/>:8080]
+        GW_FOH[us-gateway-foh - :8080]
+        GW_AUTH[us-gateway-auth-foh - :8080]
+        GW_QPROD[us-gateway-qproducts-toh - :8080]
+        GW_QAHR[us-gateway-qry-ahorroh - :8080]
     end
 
     subgraph CORE["Core Services"]
-        CUST[us-core-customer<br/>:8080]
+        CUST[us-core-customer - :8080]
     end
 
     CLIENT -->|HTTPS| AG
@@ -287,7 +287,7 @@ flowchart TB
     style REDIS fill:#3498db,stroke:#2980b9,color:#fff
     style CUST fill:#e67e22,stroke:#d35400,color:#fff
     style UX_TOH fill:#f9f9f9,stroke:#333
-```
+:::
 
 ### Flujo de decision v1/v2
 

@@ -154,12 +154,12 @@ pe.indigital.tunki.ahorroh
 
 ### 4.1 Flujo general de consulta
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as App Movil
     participant Apigee as Apigee
-    participant BFF as us-ux-ahorroh<br/>(BFF v2)
+    participant BFF as us-ux-ahorroh - (BFF v2)
     participant Foundation as Foundation SIP
     participant GWAuth as us-gateway-auth-foh
     participant Redis as Redis (Jedis)
@@ -198,11 +198,11 @@ sequenceDiagram
 
     BFF-->>Apigee: 200 OK + JSON
     Apigee-->>App: Respuesta al usuario
-```
+:::
 
 ### 4.2 Enriquecimiento de movimientos
 
-```mermaid
+::: mermaid
 flowchart TD
     A[Recibir lista de movimientos] --> B{Lista nula o vacia?}
     B -- Si --> C[Retornar sin cambios]
@@ -210,8 +210,8 @@ flowchart TD
     D --> E{amount parseado < 0?}
     E -- Si --> F[tipo = Cargo]
     E -- No --> G[tipo = Deposito]
-    F --> H[reason = Cargo<br/>color = #FF7A7A<br/>gloss = CARGO<br/>title = Cargo]
-    G --> I[reason = Deposito<br/>color = #1CCF78<br/>gloss = DEPOSITO<br/>title = Deposito]
+    F --> H[reason = Cargo - color = #FF7A7A - gloss = CARGO - title = Cargo]
+    G --> I[reason = Deposito - color = #1CCF78 - gloss = DEPOSITO - title = Deposito]
     H --> J{imageUrl vacio?}
     I --> J
     J -- Si --> K[imageUrl = Firebase default]
@@ -221,7 +221,7 @@ flowchart TD
 
     style F fill:#ff7a7a,color:#000
     style G fill:#1ccf78,color:#000
-```
+:::
 
 ---
 
@@ -374,24 +374,24 @@ Este servicio usa la variante **`sip`** (no `foundation-toh-spring-boot-httpclie
 
 ### 7.3 Diagrama de integraciones
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "us-ux-ahorroh"
         CTRL["AhorrohController"]
         SVC_A["AhorrohServiceImpl"]
         SVC_C["CustomerServiceImpl"]
-        QRY_CLIENT["QryAhorrohClient<br/>(SipCardExecutor)"]
-        CUST_CLIENT["CustomerClient<br/>(HttpExecutor)"]
+        QRY_CLIENT["QryAhorrohClient - (SipCardExecutor)"]
+        CUST_CLIENT["CustomerClient - (HttpExecutor)"]
     end
 
     subgraph "Downstream Services"
-        GW_QRY["us-gateway-qry-ahorroh<br/>:8080"]
-        CORE_CUST["us-core-customer<br/>:8080"]
-        GW_AUTH["us-gateway-auth-foh<br/>:8080"]
+        GW_QRY["us-gateway-qry-ahorroh - :8080"]
+        CORE_CUST["us-core-customer - :8080"]
+        GW_AUTH["us-gateway-auth-foh - :8080"]
     end
 
     subgraph "Infraestructura"
-        REDIS["Redis<br/>Token cache TTL 250s"]
+        REDIS["Redis - Token cache TTL 250s"]
     end
 
     CTRL --> SVC_C --> CUST_CLIENT --> CORE_CUST
@@ -403,7 +403,7 @@ graph LR
     style CORE_CUST fill:#51cf66,color:#000
     style GW_AUTH fill:#ffa94d,color:#000
     style REDIS fill:#ff6b6b,color:#fff
-```
+:::
 
 ### 7.4 Detalle de llamadas downstream
 

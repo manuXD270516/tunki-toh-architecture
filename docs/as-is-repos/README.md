@@ -10,45 +10,45 @@
 
 ## 1. Diagrama de Arquitectura AS-IS
 
-```mermaid
+::: mermaid
 graph TB
-    APP["App Movil / Web"] --> APIGEE["Apigee API Gateway<br/>Rate Limit - Routing"]
+    APP["App Movil / Web"] --> APIGEE["Apigee API Gateway - Rate Limit - Routing"]
 
     subgraph ux ["CAPA UX (BFF) — 8 Microservicios"]
         direction LR
-        UX_CMD["us-ux-cmd-toh-apigee<br/><i>16 controllers<br/>Comandos TC</i>"]
-        UX_QRY["us-ux-qry-toh-apigee<br/><i>15 controllers<br/>Consultas TC</i>"]
-        UX_EECC["us-ux-qry-toh-eecc<br/><i>2 controllers<br/>Estado de Cuenta</i>"]
-        UX_PAY["us-ux-payment-toh<br/><i>2 controllers<br/>Pagos</i>"]
-        UX_OPS["us-ux-operations-toh<br/><i>1 controller<br/>PIN (Circuit Breaker)</i>"]
-        UX_DET["us-ux-details-toh<br/><i>1 controller<br/>Datos Tarjeta + OTP</i>"]
-        UX_AHO["us-ux-ahorroh<br/><i>1 controller<br/>Cuenta AhorroH</i>"]
-        UX_TOH["us-ux-toh<br/><i>Legacy BFF<br/>MySQL + Redis</i>"]
+        UX_CMD["us-ux-cmd-toh-apigee - <i>16 controllers - Comandos TC</i>"]
+        UX_QRY["us-ux-qry-toh-apigee - <i>15 controllers - Consultas TC</i>"]
+        UX_EECC["us-ux-qry-toh-eecc - <i>2 controllers - Estado de Cuenta</i>"]
+        UX_PAY["us-ux-payment-toh - <i>2 controllers - Pagos</i>"]
+        UX_OPS["us-ux-operations-toh - <i>1 controller - PIN (Circuit Breaker)</i>"]
+        UX_DET["us-ux-details-toh - <i>1 controller - Datos Tarjeta + OTP</i>"]
+        UX_AHO["us-ux-ahorroh - <i>1 controller - Cuenta AhorroH</i>"]
+        UX_TOH["us-ux-toh - <i>Legacy BFF - MySQL + Redis</i>"]
     end
 
     subgraph gw ["CAPA GATEWAY — 6 Microservicios"]
         direction LR
-        GW_AUTH["us-gateway-auth-foh<br/><i>OAuth2 Tokens</i>"]
-        GW_CMD["us-gateway-cmd-toh<br/><i>13 controllers<br/>Proxy CMD -> FOH</i>"]
-        GW_QRY["us-gateway-qry-toh<br/><i>14 controllers<br/>Proxy QRY -> FOH</i>"]
-        GW_EECC["us-gateway-qry-toh-eecc<br/><i>EECC -> FOH</i>"]
-        GW_PROD["us-gateway-qproducts<br/><i>Productos + Cache</i>"]
-        GW_AHO["us-gateway-qry-ahorroh<br/><i>AhorroH -> FOH</i>"]
+        GW_AUTH["us-gateway-auth-foh - <i>OAuth2 Tokens</i>"]
+        GW_CMD["us-gateway-cmd-toh - <i>13 controllers - Proxy CMD -> FOH</i>"]
+        GW_QRY["us-gateway-qry-toh - <i>14 controllers - Proxy QRY -> FOH</i>"]
+        GW_EECC["us-gateway-qry-toh-eecc - <i>EECC -> FOH</i>"]
+        GW_PROD["us-gateway-qproducts - <i>Productos + Cache</i>"]
+        GW_AHO["us-gateway-qry-ahorroh - <i>AhorroH -> FOH</i>"]
     end
 
     subgraph dm ["CAPA DOMAIN — 3 Microservicios"]
         direction LR
-        DM_DET["us-domain-details-toh<br/><i>Datos Tarjeta<br/>RSA+AES + JWT</i>"]
-        DM_OPS["us-domain-operations-toh<br/><i>Cambio PIN<br/>Encryption</i>"]
-        DM_PAY["us-domain-payment-toh<br/><i>Pagos<br/>Multi-fuente</i>"]
+        DM_DET["us-domain-details-toh - <i>Datos Tarjeta - RSA+AES + JWT</i>"]
+        DM_OPS["us-domain-operations-toh - <i>Cambio PIN - Encryption</i>"]
+        DM_PAY["us-domain-payment-toh - <i>Pagos - Multi-fuente</i>"]
     end
 
     subgraph ext ["SERVICIO EXTERNO — Legacy"]
-        EXT_FOH["us-ext-foh<br/><i>Java 1.8 / SB 2.3<br/>Adaptador 9 Core Services</i>"]
+        EXT_FOH["us-ext-foh - <i>Java 1.8 / SB 2.3 - Adaptador 9 Core Services</i>"]
     end
 
     subgraph foh ["FOH API (Financiera OH)"]
-        FOH_API["apis-saas.financieraoh.local<br/>apis.tarjetaoh.com.pe"]
+        FOH_API["apis-saas.financieraoh.local - apis.tarjetaoh.com.pe"]
     end
 
     subgraph core ["9 Core Services Internos"]
@@ -88,14 +88,14 @@ graph TB
     EXT_FOH --> CS_CUST & CS_ACC & CS_OPS & CS_USER & CS_WORK & CS_COMM & CS_NOTIF & CS_CACHE & CS_PROF
 
     %% Foundation auth flow (transversal)
-    UX_CMD & UX_QRY & UX_DET & UX_PAY -.->|"Foundation lib<br/>auto-auth"| GW_AUTH
-    GW_AUTH -.->|"Token cache<br/>Redis 250s"| CS_CUST
+    UX_CMD & UX_QRY & UX_DET & UX_PAY -.->|"Foundation lib - auto-auth"| GW_AUTH
+    GW_AUTH -.->|"Token cache - Redis 250s"| CS_CUST
 
     style EXT_FOH fill:#ff6b6b,stroke:#e03131,color:#fff
     style UX_TOH fill:#ffa94d,stroke:#e8590c,color:#fff
     style GW_AUTH fill:#51cf66,stroke:#2b8a3e,color:#fff
     style FOH_API fill:#748ffc,stroke:#4263eb,color:#fff
-```
+:::
 
 ---
 
@@ -172,9 +172,9 @@ graph TB
 
 ## 4. Resumen Antes/Despues: AS-IS vs TO-BE (v3.4)
 
-```mermaid
+::: mermaid
 mindmap
-  root((Migracion<br/>AS-IS → TO-BE))
+  root((Migracion - AS-IS → TO-BE))
     Arquitectura
       4 capas → 3 capas nuevas (jn/pd/bs)
       18 MS → 15 MS
@@ -205,7 +205,7 @@ mindmap
       jn-sip-toh-dispatcher (WebFlux)
       pd-sip-toh-campaigns (READ catalogo)
       bs-sip-toh-product-requests (OTP centralizado)
-```
+:::
 
 ---
 

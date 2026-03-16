@@ -56,7 +56,7 @@ Risk Score = Impacto x Probabilidad
 
 ## 2. HEATMAP DE RIESGOS
 
-```mermaid
+::: mermaid
 quadrantChart
     title Matriz de Riesgos v3.4
     x-axis Baja Probabilidad --> Alta Probabilidad
@@ -81,7 +81,7 @@ quadrantChart
     R14 Rollback Complexity: [0.45, 0.60]
     R15 Product-Requests Overhead: [0.50, 0.60]
     R16 OTP Centralization SPOF: [0.40, 0.65]
-```
+:::
 
 ---
 
@@ -545,14 +545,14 @@ Centralizar OTP en `bs-sip-toh-product-requests` significa que si este MS cae, N
 
 ### 4.3 Top 5 Riesgos que Requieren Atencion Inmediata
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "Top 5 — Mitigar antes de Phase 1"
-        R03["R03: 15 MS Overhead<br/>Score: 12<br/><i>Maven archetype + GitOps</i>"]
-        R08["R08: MySQL → MongoDB<br/>Score: 12<br/><i>Dual-write + validacion</i>"]
-        R10["R10: Scope Creep<br/>Score: 12<br/><i>Feature freeze + cadencia</i>"]
-        R14["R14: Rollback<br/>Score: 12<br/><i>Canary + dual-write</i>"]
-        R11["R11: Team Bandwidth<br/>Score: 12<br/><i>Phased rollout + automation</i>"]
+        R03["R03: 15 MS Overhead - Score: 12 - <i>Maven archetype + GitOps</i>"]
+        R08["R08: MySQL → MongoDB - Score: 12 - <i>Dual-write + validacion</i>"]
+        R10["R10: Scope Creep - Score: 12 - <i>Feature freeze + cadencia</i>"]
+        R14["R14: Rollback - Score: 12 - <i>Canary + dual-write</i>"]
+        R11["R11: Team Bandwidth - Score: 12 - <i>Phased rollout + automation</i>"]
     end
 
     style R03 fill:#ff922b,stroke:#e8590c,color:#fff
@@ -560,7 +560,7 @@ graph LR
     style R10 fill:#ff922b,stroke:#e8590c,color:#fff
     style R14 fill:#ff922b,stroke:#e8590c,color:#fff
     style R11 fill:#ff922b,stroke:#e8590c,color:#fff
-```
+:::
 
 ---
 

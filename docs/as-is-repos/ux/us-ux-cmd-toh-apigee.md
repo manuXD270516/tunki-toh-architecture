@@ -124,41 +124,41 @@ pe.indigital.tunki.ux/
 
 ## 4. Diagrama de Flujo en el Ecosistema
 
-```mermaid
+::: mermaid
 graph TB
     APP["📱 App SIP"] --> APIGEE["🌐 Apigee"]
-    APIGEE --> CMD["us-ux-cmd-toh-apigee<br/><b>16 controllers | 22 endpoints</b>"]
+    APIGEE --> CMD["us-ux-cmd-toh-apigee - 16 controllers | 22 endpoints"]
 
     subgraph features ["11 Features SIP concentradas (73%)"]
         direction LR
-        F1["💳 Pagos<br/>#09 #10 #11"]
-        F2["📋 Cuotas<br/>#12"]
-        F3["🔒 Bloqueo<br/>#02"]
-        F4["⚙️ Config<br/>#03"]
-        F5["💰 Cash Credit<br/>#14"]
-        F6["💵 Maxicash<br/>#15"]
-        F7["📅 Defer<br/>#13"]
-        F8["📈 Credit Line<br/>#16"]
-        F9["🔑 OTP/Login<br/>#05"]
+        F1["💳 Pagos - #09 #10 #11"]
+        F2["📋 Cuotas - #12"]
+        F3["🔒 Bloqueo - #02"]
+        F4["⚙️ Config - #03"]
+        F5["💰 Cash Credit - #14"]
+        F6["💵 Maxicash - #15"]
+        F7["📅 Defer - #13"]
+        F8["📈 Credit Line - #16"]
+        F9["🔑 OTP/Login - #05"]
     end
 
-    CMD --> FOUND["Foundation Lib<br/>(SipCardExecutor)"]
-    FOUND --> GW_AUTH["us-gateway-auth-foh<br/>OAuth2 Token"]
-    FOUND --> CORE_CUST["us-core-customer<br/>Datos cliente"]
+    CMD --> FOUND["Foundation Lib - (SipCardExecutor)"]
+    FOUND --> GW_AUTH["us-gateway-auth-foh - OAuth2 Token"]
+    FOUND --> CORE_CUST["us-core-customer - Datos cliente"]
 
-    CMD --> GW_CMD["us-gateway-cmd-toh<br/>(100s timeout!)"]
+    CMD --> GW_CMD["us-gateway-cmd-toh - (100s timeout!)"]
     GW_CMD --> FOH["FOH API"]
 
-    CMD --> GW_QRY["us-gateway-qry-toh<br/>(lecturas en comandos)"]
-    CMD --> OTP_SVC["us-component-cmd-otp<br/>OTP Service"]
+    CMD --> GW_QRY["us-gateway-qry-toh - (lecturas en comandos)"]
+    CMD --> OTP_SVC["us-component-cmd-otp - OTP Service"]
     CMD --> CORE_USER["us-core-user"]
     CMD --> CUST_PROF["us-ux-customer-profile"]
 
     style CMD fill:#ff6b6b,stroke:#e03131,color:#fff
     style features fill:#fff3e0,stroke:#ff922b
-```
+:::
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -194,7 +194,7 @@ sequenceDiagram
     CMD-->>App: UX format → 200 OK
 
     Note over App,FOH: Total: 4 hops | ~800ms-2s latencia
-```
+:::
 
 ---
 
@@ -323,26 +323,26 @@ Cada servicio tiene parsers dedicados en `services/parser/` para transformar DTO
 
 Este servicio es el que mas impacto recibe en la migracion v3. Se fragmenta en **9 MS independientes**:
 
-```mermaid
+::: mermaid
 graph TB
-    CMD["us-ux-cmd-toh-apigee<br/><b>22 endpoints | 11 features</b>"]
+    CMD["us-ux-cmd-toh-apigee - 22 endpoints | 11 features"]
 
     subgraph producto ["🟠 Producto (2 MS)"]
-        P1["ux-card-config<br/>POST /config → 1 ep"]
-        P2["ux-card-data<br/>POST /otp, /sign-in → 2 ep"]
+        P1["ux-card-config - POST /config → 1 ep"]
+        P2["ux-card-data - POST /otp, /sign-in → 2 ep"]
     end
 
     subgraph negocio ["🔵 Negocio (3 MS)"]
-        B1["ux-payments<br/>POST /payment/* → 2 ep"]
-        B2["ux-installments<br/>POST /installment-plans/* → 2 ep"]
-        B3["ux-activation<br/>POST /block-card, /associate-card → 2 ep"]
+        B1["ux-payments - POST /payment/* → 2 ep"]
+        B2["ux-installments - POST /installment-plans/* → 2 ep"]
+        B3["ux-activation - POST /block-card, /associate-card → 2 ep"]
     end
 
     subgraph subproducto ["🟣 Sub-Producto (4 MS)"]
-        S1["ux-cash-credit<br/>POST /cash-credit/*, /bank-account → 3 ep"]
-        S2["ux-maxicash<br/>POST /cash-advance/* → 2 ep"]
-        S3["ux-defer<br/>POST /defer/reschedule → 1 ep"]
-        S4["ux-credit-line<br/>POST /credit-line/increase → 1 ep"]
+        S1["ux-cash-credit - POST /cash-credit/*, /bank-account → 3 ep"]
+        S2["ux-maxicash - POST /cash-advance/* → 2 ep"]
+        S3["ux-defer - POST /defer/reschedule → 1 ep"]
+        S4["ux-credit-line - POST /credit-line/increase → 1 ep"]
     end
 
     CMD -->|"config"| P1
@@ -365,7 +365,7 @@ graph TB
     style S2 fill:#b197fc,stroke:#7950f2,color:#fff
     style S3 fill:#b197fc,stroke:#7950f2,color:#fff
     style S4 fill:#b197fc,stroke:#7950f2,color:#fff
-```
+:::
 
 ### 10.2 Tabla de Migracion por Endpoint
 

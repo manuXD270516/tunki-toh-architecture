@@ -147,49 +147,49 @@ src/main/java/pe/indigital/tunki/gateway/
 
 ## 4. Diagrama de Flujo
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant UX as us-ux-qry-toh-eecc-apigee
-    participant GW as us-gateway-qry-toh-eecc-apigee<br/>(ESTE SERVICIO)
-    participant FOH as FOH API<br/>apis.tarjetaoh.com.pe
+    participant GW as us-gateway-qry-toh-eecc-apigee - (ESTE SERVICIO)
+    participant FOH as FOH API - apis.tarjetaoh.com.pe
 
-    Note over UX,GW: Headers requeridos:<br/>X-User-Id, X-Auth-FOH,<br/>X-Transactional-Id, x-platform,<br/>x-app-version, X-App-Config
+    Note over UX,GW: Headers requeridos: - X-User-Id, X-Auth-FOH, - X-Transactional-Id, x-platform, - x-app-version, X-App-Config
 
     UX->>GW: GET /gateway/q-cards-toh/v1/card-statements/{endpoint}
 
     Note over GW: 1. RequestHeaderInterceptor valida headers
-    Note over GW: 2. FohHeadersUtil construye headers FOH<br/>(Authorization, codigo-canal, x-api-key)
+    Note over GW: 2. FohHeadersUtil construye headers FOH - (Authorization, codigo-canal, x-api-key)
 
-    GW->>FOH: GET {base-url}/cuentas/v1/eecc/{foh-path}<br/>via SipCardExecutor (lib-foundation-toh)
+    GW->>FOH: GET {base-url}/cuentas/v1/eecc/{foh-path} - via SipCardExecutor (lib-foundation-toh)
     FOH-->>GW: FohResponse (codigo, mensaje, data)
 
-    Note over GW: 3. @FohResponseValidate (AOP Aspect)<br/>Valida: codigo == -1 o 999 -> 500<br/>codigo >= 1 -> 422
-    Note over GW: 4. CardStatementParser.toXxxResponse()<br/>Mapea FOH DTO -> Response DTO
+    Note over GW: 3. @FohResponseValidate (AOP Aspect) - Valida: codigo == -1 o 999 -> 500 - codigo >= 1 -> 422
+    Note over GW: 4. CardStatementParser.toXxxResponse() - Mapea FOH DTO -> Response DTO
 
     GW-->>UX: Response normalizado (JSON)
-```
+:::
 
 ### Flujo detallado de un request v1
 
-```mermaid
+::: mermaid
 graph TD
-    A["Request entrante<br/>GET /gateway/q-cards-toh/v1/card-statements/details"] --> B["RequestHeaderInterceptor<br/>Valida headers obligatorios"]
+    A["Request entrante - GET /gateway/q-cards-toh/v1/card-statements/details"] --> B["RequestHeaderInterceptor - Valida headers obligatorios"]
     B --> C["CardStatementController.getDetails()"]
-    C --> D["GatewayFohClientPort.getDetails()<br/>(interface)"]
-    D --> E["FohRestAdapter.getDetails()<br/>(@FohResponseValidate a nivel de clase)"]
-    E --> F["buildRequest()<br/>SipCardHttpRequest con:<br/>- userId from X-User-Id<br/>- url: baseUrl + /cuentas/v2/eecc/consultaSaldo<br/>- method: GET<br/>- headers: FohHeadersUtil<br/>- ignoreFindToken: true"]
-    F --> G["SipCardExecutor.execute()<br/>(lib-foundation-toh)"]
+    C --> D["GatewayFohClientPort.getDetails() - (interface)"]
+    D --> E["FohRestAdapter.getDetails() - (@FohResponseValidate a nivel de clase)"]
+    E --> F["buildRequest() - SipCardHttpRequest con: - - userId from X-User-Id - - url: baseUrl + /cuentas/v2/eecc/consultaSaldo - - method: GET - - headers: FohHeadersUtil - - ignoreFindToken: true"]
+    F --> G["SipCardExecutor.execute() - (lib-foundation-toh)"]
     G --> H["FOH API Response"]
-    H --> I["FohResponseValidateAspect<br/>@AfterReturning<br/>FohResponseValidateHandler.validate()"]
-    I --> J["CardStatementParser.toDetailsResponse()<br/>Mapeo Optional.ofNullable() seguro"]
+    H --> I["FohResponseValidateAspect - @AfterReturning - FohResponseValidateHandler.validate()"]
+    I --> J["CardStatementParser.toDetailsResponse() - Mapeo Optional.ofNullable() seguro"]
     J --> K["Response al UX layer"]
 
     style A fill:#4dabf7,color:#fff
     style G fill:#ff6b6b,color:#fff
     style I fill:#ffa94d,color:#fff
     style K fill:#51cf66,color:#fff
-```
+:::
 
 ---
 

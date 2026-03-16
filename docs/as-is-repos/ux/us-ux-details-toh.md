@@ -152,7 +152,7 @@ pe.indigital.tunki.us_ux_details_toh/
 
 ## 4. Diagrama de Flujo en el Ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as App Movil
@@ -187,7 +187,7 @@ sequenceDiagram
     rect rgb(230, 245, 255)
         Note over UX,OTP: Paso 1: Validacion OTP
         UX->>OTP: PUT /otp/validate
-        Note right of UX: {otpId, code, userInfo: {userId},<br/>operationInfo: {TOH_SHOW_CARD_DATA_FLOW}}
+        Note right of UX: {otpId, code, userInfo: {userId}, - operationInfo: {TOH_SHOW_CARD_DATA_FLOW}}
         OTP-->>UX: {result: "VALIDATED"}
     end
 
@@ -195,19 +195,19 @@ sequenceDiagram
         Note over UX,Domain: Paso 2: Obtener datos de tarjeta
         UX->>Domain: POST /domain/detail/toh/v1/card/data
         Note right of UX: {otpId, otpCode, cardDigits, mainCard}
-        Note over Domain: Domain obtiene datos de FOH,<br/>descifra y re-encripta RSA+AES
+        Note over Domain: Domain obtiene datos de FOH, - descifra y re-encripta RSA+AES
         Domain-->>UX: {number, expirationDate, cvv2, modality, ttl, token}
     end
 
     UX-->>Apigee: CardData response (encriptada)
     Apigee-->>App: 200 OK
 
-    Note over App: App descifra con clave privada<br/>Muestra datos temporalmente (TTL)
-```
+    Note over App: App descifra con clave privada - Muestra datos temporalmente (TTL)
+:::
 
 ### Flujo Alternativo: OTP Invalido
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant App as App Movil
     participant UX as us-ux-details-toh
@@ -216,9 +216,9 @@ sequenceDiagram
     App->>UX: POST /detail/toh/v1/card/data
     UX->>OTP: PUT /otp/validate
     OTP-->>UX: {result: "FAILED"} o excepcion
-    Note over UX: BusinessException:<br/>"Lo sentimos, el OTP es invalido."
+    Note over UX: BusinessException: - "Lo sentimos, el OTP es invalido."
     UX-->>App: Error response (sanitizado)
-```
+:::
 
 ---
 

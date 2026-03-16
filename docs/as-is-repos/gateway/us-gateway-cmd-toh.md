@@ -184,73 +184,73 @@ pe.indigital.tunki.gateway/
 
 ### 4.1 Flujo General (v1 -- con transformacion)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant UX as us-ux-cmd-toh-apigee
-    participant GW as us-gateway-cmd-toh<br/>(ESTE SERVICIO)
+    participant GW as us-gateway-cmd-toh - (ESTE SERVICIO)
     participant AUTH as us-gateway-auth-foh
     participant FOH as API Financiera OH
 
-    UX->>GW: POST /gateway/v1/ctoh/{operacion}<br/>Headers: X-Auth-FOH, X-User-Id, ...
+    UX->>GW: POST /gateway/v1/ctoh/{operacion} - Headers: X-Auth-FOH, X-User-Id, ...
 
-    Note over GW: RequestHeaderInterceptor<br/>Propaga headers a MDC
+    Note over GW: RequestHeaderInterceptor - Propaga headers a MDC
 
-    Note over GW: Controller v1<br/>Valida @Valid request
+    Note over GW: Controller v1 - Valida @Valid request
 
-    Note over GW: ServiceImpl<br/>Parser: transforma DTO gateway -> DTO FOH
+    Note over GW: ServiceImpl - Parser: transforma DTO gateway -> DTO FOH
 
     opt Operaciones con datos sensibles
-        Note over GW: ObfuscateJWT.execute()<br/>Firma JWT con RSA private key
+        Note over GW: ObfuscateJWT.execute() - Firma JWT con RSA private key
     end
 
-    GW->>GW: BuildRequest.execute()<br/>Construye SipCardHttpRequest<br/>+ Headers FOH (codigo-canal, x-api-key, Authorization)
+    GW->>GW: BuildRequest.execute() - Construye SipCardHttpRequest - + Headers FOH (codigo-canal, x-api-key, Authorization)
 
-    GW->>AUTH: Obtiene token OAuth2<br/>(auto-auth via Foundation lib, cache Redis 250s)
+    GW->>AUTH: Obtiene token OAuth2 - (auto-auth via Foundation lib, cache Redis 250s)
     AUTH-->>GW: Token OAuth2
 
-    GW->>FOH: POST /[api-foh]/v[N]/[operacion]<br/>Headers: Authorization Bearer, codigo-canal: 14
+    GW->>FOH: POST /[api-foh]/v[N]/[operacion] - Headers: Authorization Bearer, codigo-canal: 14
     FOH-->>GW: Response FOH (codigo, mensaje, data)
 
     opt @FohResponseValidate (AOP)
-        Note over GW: FohResponseValidateAspect<br/>Valida codigo: -1/999 -> 500, >=1 -> 422
+        Note over GW: FohResponseValidateAspect - Valida codigo: -1/999 -> 500, >=1 -> 422
     end
 
     Note over GW: Parser: transforma response FOH -> response gateway
 
     GW-->>UX: Response transformado
-```
+:::
 
 ### 4.2 Flujo Legacy (v0 -- passthrough)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant UX as us-ux-cmd-toh-apigee
-    participant GW as us-gateway-cmd-toh<br/>(ESTE SERVICIO)
+    participant GW as us-gateway-cmd-toh - (ESTE SERVICIO)
     participant FOH as API Financiera OH
 
-    UX->>GW: POST /gateway/c-toh/v0/{operacion}<br/>Request en formato FOH directo
+    UX->>GW: POST /gateway/c-toh/v0/{operacion} - Request en formato FOH directo
 
-    Note over GW: Controller v0<br/>NO transformacion, NO parser
+    Note over GW: Controller v0 - NO transformacion, NO parser
 
     GW->>GW: BuildRequest.execute()
-    GW->>FOH: POST /[api-foh]/v[N]/[operacion]<br/>Body: passthrough directo
+    GW->>FOH: POST /[api-foh]/v[N]/[operacion] - Body: passthrough directo
     FOH-->>GW: Response FOH raw
     GW-->>UX: Response FOH raw (Object)
-```
+:::
 
 ### 4.3 Contexto en la Arquitectura AS-IS
 
-```mermaid
+::: mermaid
 graph LR
     APP[App SIP] --> APIGEE[Apigee Gateway]
     APIGEE --> UX_CMD[us-ux-cmd-toh-apigee]
-    UX_CMD --> GW_CMD[us-gateway-cmd-toh<br/>ESTE SERVICIO]
+    UX_CMD --> GW_CMD[us-gateway-cmd-toh - ESTE SERVICIO]
     GW_CMD --> AUTH[us-gateway-auth-foh]
     GW_CMD --> FOH[API Financiera OH]
 
     style GW_CMD fill:#ff6b6b,stroke:#e03131,color:#fff
     style FOH fill:#868e96,stroke:#495057,color:#fff
-```
+:::
 
 ---
 

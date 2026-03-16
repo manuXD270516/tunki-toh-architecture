@@ -54,30 +54,30 @@ Ejemplos: `payment_transactions`, `idempotency_keys`, `outbox_events`, `products
 
 ## 2. VISTA GENERAL — 14 DATABASES
 
-```mermaid
+::: mermaid
 graph TB
     subgraph journey ["🟡 Journey"]
-        JN["jn-sip-toh-dispatcher<br/><i>Sin database</i>"]
+        JN["jn-sip-toh-dispatcher - <i>Sin database</i>"]
     end
 
     subgraph product ["🟠 Producto (8 MS)"]
-        DB_HOME[("sip_home<br/><i>products_cache<br/>banks_cache<br/>transactions_cache</i>")]
-        DB_EECC[("sip_eecc<br/><i>statements_cache<br/>savings_cache</i>")]
-        DB_CAMP[("sip_campaigns<br/><i>campaigns_cache<br/>eligibility_cache</i>")]
-        DB_INST[("sip_installments<br/><i>installment_plans<br/>idempotency_keys</i>")]
-        DB_CC[("sip_cash_credit<br/><i>credit_transactions<br/>idempotency_keys<br/>outbox_events</i>")]
-        DB_CA[("sip_cash_advance<br/><i>advance_transactions<br/>idempotency_keys<br/>outbox_events</i>")]
-        DB_DF[("sip_defer<br/><i>defer_transactions<br/>idempotency_keys</i>")]
-        DB_CL[("sip_credit_line<br/><i>credit_line_requests<br/>idempotency_keys</i>")]
+        DB_HOME[("sip_home - <i>products_cache - banks_cache - transactions_cache</i>")]
+        DB_EECC[("sip_eecc - <i>statements_cache - savings_cache</i>")]
+        DB_CAMP[("sip_campaigns - <i>campaigns_cache - eligibility_cache</i>")]
+        DB_INST[("sip_installments - <i>installment_plans - idempotency_keys</i>")]
+        DB_CC[("sip_cash_credit - <i>credit_transactions - idempotency_keys - outbox_events</i>")]
+        DB_CA[("sip_cash_advance - <i>advance_transactions - idempotency_keys - outbox_events</i>")]
+        DB_DF[("sip_defer - <i>defer_transactions - idempotency_keys</i>")]
+        DB_CL[("sip_credit_line - <i>credit_line_requests - idempotency_keys</i>")]
     end
 
     subgraph business ["🔵 Negocio (6 MS)"]
-        DB_PAY[("sip_payments<br/><i>payment_transactions<br/>idempotency_keys<br/>outbox_events</i>")]
-        DB_PREQ[("sip_product_requests<br/><i>product_request_transactions<br/>idempotency_keys<br/>otp_attempts</i>")]
-        DB_ACT[("sip_activation<br/><i>activation_log</i>")]
-        DB_PIN[("sip_card_pin<br/><i>pin_change_log<br/>pin_attempts</i>")]
-        DB_CFG[("sip_card_config<br/><i>config_change_log</i>")]
-        DB_CVV[("sip_card_cvv<br/><i>card_data_access_log</i>")]
+        DB_PAY[("sip_payments - <i>payment_transactions - idempotency_keys - outbox_events</i>")]
+        DB_PREQ[("sip_product_requests - <i>product_request_transactions - idempotency_keys - otp_attempts</i>")]
+        DB_ACT[("sip_activation - <i>activation_log</i>")]
+        DB_PIN[("sip_card_pin - <i>pin_change_log - pin_attempts</i>")]
+        DB_CFG[("sip_card_config - <i>config_change_log</i>")]
+        DB_CVV[("sip_card_cvv - <i>card_data_access_log</i>")]
     end
 
     style DB_HOME fill:#00684a,stroke:#004d40,color:#fff
@@ -85,7 +85,7 @@ graph TB
     style DB_PREQ fill:#00684a,stroke:#004d40,color:#fff
     style DB_CC fill:#00684a,stroke:#004d40,color:#fff
     style DB_CVV fill:#ff6b6b,stroke:#e03131,color:#fff
-```
+:::
 
 ### Tabla Resumen
 
@@ -773,12 +773,12 @@ replication:
 
 ### 6.1 Topologia
 
-```mermaid
+::: mermaid
 graph LR
     subgraph rs0 ["Replica Set: rs0"]
-        PRIMARY["🟢 Primary<br/><i>mongo-0<br/>Read + Write</i>"]
-        SEC1["🔵 Secondary 1<br/><i>mongo-1<br/>Read (optional)</i>"]
-        SEC2["🔵 Secondary 2<br/><i>mongo-2<br/>Read (optional)</i>"]
+        PRIMARY["🟢 Primary - <i>mongo-0 - Read + Write</i>"]
+        SEC1["🔵 Secondary 1 - <i>mongo-1 - Read (optional)</i>"]
+        SEC2["🔵 Secondary 2 - <i>mongo-2 - Read (optional)</i>"]
     end
 
     PRIMARY -->|"Replication"| SEC1
@@ -787,7 +787,7 @@ graph LR
     style PRIMARY fill:#51cf66,stroke:#2f9e44,color:#fff
     style SEC1 fill:#339af0,stroke:#1c7ed6,color:#fff
     style SEC2 fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 ### 6.2 Write Concern & Read Preference
 
@@ -831,7 +831,7 @@ spring:
 
 ### 7.2 Proceso de Migracion (Phase 0)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant Script as Migration Script
     participant MySQL as MySQL (AS-IS)
@@ -855,7 +855,7 @@ sequenceDiagram
     Validate-->>Script: Match? OK / MISMATCH
 
     Note over Script: MySQL queda read-only como safety net
-```
+:::
 
 ### 7.3 Schema Validation
 

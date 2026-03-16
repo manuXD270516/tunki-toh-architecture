@@ -184,69 +184,69 @@ src/main/java/pe/indigital/tunki/gateway/
 
 ### 4.1 Flujo general del gateway
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant UX as us-ux-qry-toh-apigee-private
-    participant GW as us-gateway-qry-toh-apigee-private<br/>(ESTE SERVICIO)
-    participant FOH as FOH API<br/>apis-saas-qas.financieraoh.local
+    participant GW as us-gateway-qry-toh-apigee-private - (ESTE SERVICIO)
+    participant FOH as FOH API - apis-saas-qas.financieraoh.local
 
-    Note over UX,GW: Headers requeridos:<br/>X-User-Id, X-Auth-FOH,<br/>X-Transactional-Id, x-platform,<br/>x-app-version, X-Role-Code,<br/>X-Application, X-Device-Id
+    Note over UX,GW: Headers requeridos: - X-User-Id, X-Auth-FOH, - X-Transactional-Id, x-platform, - x-app-version, X-Role-Code, - X-Application, X-Device-Id
 
     UX->>GW: GET /gateway/q-toh/v1/{endpoint}
 
-    Note over GW: 1. RequestHeaderInterceptor<br/>Propaga headers a MDC para logging
+    Note over GW: 1. RequestHeaderInterceptor - Propaga headers a MDC para logging
 
-    Note over GW: 2. BuildRequest construye SipCardHttpRequest<br/>- userId de X-User-Id<br/>- Authorization: Bearer + X-Auth-FOH<br/>- codigo-canal: 14 (o 6 para Preca)<br/>- x-api-key: CLIENT_TOH
+    Note over GW: 2. BuildRequest construye SipCardHttpRequest - - userId de X-User-Id - - Authorization: Bearer + X-Auth-FOH - - codigo-canal: 14 (o 6 para Preca) - - x-api-key: CLIENT_TOH
 
-    GW->>FOH: GET {base-url}/{foh-path}<br/>via SipCardExecutor (foundation-toh-httpclient)
+    GW->>FOH: GET {base-url}/{foh-path} - via SipCardExecutor (foundation-toh-httpclient)
     FOH-->>GW: FohResponse (codigo, mensaje, data)
 
-    Note over GW: 3. @FohResponseValidate (AOP @AfterReturning)<br/>Valida: codigo == -1 o 999 -> BusinessException 500<br/>codigo >= 1 -> BusinessException con codigo<br/>codigo == 0 -> exito
+    Note over GW: 3. @FohResponseValidate (AOP @AfterReturning) - Valida: codigo == -1 o 999 -> BusinessException 500 - codigo >= 1 -> BusinessException con codigo - codigo == 0 -> exito
 
-    Note over GW: 4. ServiceImpl invoca Parser<br/>XxxParser.toXxx() mapea FohDTO -> Domain DTO<br/>Patron Optional.ofNullable() seguro
+    Note over GW: 4. ServiceImpl invoca Parser - XxxParser.toXxx() mapea FohDTO -> Domain DTO - Patron Optional.ofNullable() seguro
 
     GW-->>UX: Response normalizado (JSON)
-```
+:::
 
 ### 4.2 Flujo detallado de un request (ejemplo: transacciones)
 
-```mermaid
+::: mermaid
 graph TD
-    A["Request entrante<br/>GET /gateway/q-toh/v1/transactions?items=5"] --> B["RequestHeaderInterceptor<br/>Propaga 12 headers a MDC"]
+    A["Request entrante - GET /gateway/q-toh/v1/transactions?items=5"] --> B["RequestHeaderInterceptor - Propaga 12 headers a MDC"]
     B --> C["TransactionController.getTransactions(items)"]
-    C --> D["TransactionService.getTransactions(items)<br/>(interface)"]
+    C --> D["TransactionService.getTransactions(items) - (interface)"]
     D --> E["TransactionServiceImpl.getTransactions(items)"]
-    E --> F["TransactionRepository.getTransactions(items)<br/>(interface)"]
-    F --> G["TransactionRepositoryImpl.getTransactions(items)<br/>@FohResponseValidate a nivel de clase"]
-    G --> H["BuildRequest.execute()<br/>SipCardHttpRequest:<br/>- path: /cuentas/v2/movimiento/movimientosFechaCorte/5<br/>- method: GET<br/>- headers: Authorization, codigo-canal, x-api-key"]
-    H --> I["SipCardExecutor.execute()<br/>(foundation-toh-spring-boot-httpclient)"]
-    I --> J["FOH API Response<br/>TransactionFohResponse"]
-    J --> K["FohResponseValidateAspect<br/>@AfterReturning<br/>FohResponseValidateHandler.validate()"]
-    K --> L["TransactionParser.toTransactions()<br/>Mapea FohResponse -> List Transaction<br/>Invierte signo para DISPOSICION EFECTIVO<br/>y CREDITO EFECTIVO"]
-    L --> M["Response al UX layer<br/>List de Transaction"]
+    E --> F["TransactionRepository.getTransactions(items) - (interface)"]
+    F --> G["TransactionRepositoryImpl.getTransactions(items) - @FohResponseValidate a nivel de clase"]
+    G --> H["BuildRequest.execute() - SipCardHttpRequest: - - path: /cuentas/v2/movimiento/movimientosFechaCorte/5 - - method: GET - - headers: Authorization, codigo-canal, x-api-key"]
+    H --> I["SipCardExecutor.execute() - (foundation-toh-spring-boot-httpclient)"]
+    I --> J["FOH API Response - TransactionFohResponse"]
+    J --> K["FohResponseValidateAspect - @AfterReturning - FohResponseValidateHandler.validate()"]
+    K --> L["TransactionParser.toTransactions() - Mapea FohResponse -> List Transaction - Invierte signo para DISPOSICION EFECTIVO - y CREDITO EFECTIVO"]
+    L --> M["Response al UX layer - List de Transaction"]
 
     style A fill:#4dabf7,color:#fff
     style I fill:#ff6b6b,color:#fff
     style K fill:#ffa94d,color:#fff
     style M fill:#51cf66,color:#fff
-```
+:::
 
 ### 4.3 Flujo especial: Pre-Calificacion (Preca)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant UX as us-ux-qry-toh-apigee-private
     participant GW as ESTE SERVICIO
     participant FOH as FOH API
 
     UX->>GW: POST /gateway/q-toh/v1/qualification
-    Note over GW: BuildRequest.executePreQualification()<br/>canal-code: 6 (Preca, no 14)<br/>x-api-key: CLIENT_TOH_PUBLIC
-    GW->>FOH: POST /originacion/v1/preca-agora<br/>Body: DataRequest
+    Note over GW: BuildRequest.executePreQualification() - canal-code: 6 (Preca, no 14) - x-api-key: CLIENT_TOH_PUBLIC
+    GW->>FOH: POST /originacion/v1/preca-agora - Body: DataRequest
     FOH-->>GW: QualificationResponse
-    Note over GW: Sin @FohResponseValidate<br/>(QualificationRepositoryImpl no tiene la anotacion)
+    Note over GW: Sin @FohResponseValidate - (QualificationRepositoryImpl no tiene la anotacion)
     GW-->>UX: QualificationResponse
-```
+:::
 
 ---
 

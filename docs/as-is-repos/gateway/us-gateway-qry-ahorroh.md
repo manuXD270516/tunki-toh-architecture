@@ -136,35 +136,35 @@ pe.indigital.tunki.gateway
 
 ## 4. Diagrama de Flujo
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant UX as us-ux-ahorroh
     participant GW as us-gateway-qry-ahorroh
     participant ENC as Encrypter/Decrypter
     participant FOH as FOH API (Financiera OH)
 
-    UX->>GW: GET /gateway/ahorroh/{balance|details|movements}<br/>Headers: X-Auth-FOH, X-User-Id, query params
+    UX->>GW: GET /gateway/ahorroh/{balance|details|movements} - Headers: X-Auth-FOH, X-User-Id, query params
 
-    Note over GW: RequestHeaderInterceptor<br/>extrae headers SIP -> MDC
+    Note over GW: RequestHeaderInterceptor - extrae headers SIP -> MDC
 
     GW->>GW: Controller: parse AhorrohRawRequest -> AhorrohRequest
-    GW->>ENC: encrypt(request)<br/>campos: documentType, documentNumber
+    GW->>ENC: encrypt(request) - campos: documentType, documentNumber
     ENC-->>GW: request con campos encriptados + token
 
-    GW->>FOH: POST /ahorrospublic/v2/cuenta/{saldos|detalle}<br/>POST /ahorrospublic/v3/cuenta/movimientos<br/>Headers: Authorization Bearer, codigo-canal, x-api-key
+    GW->>FOH: POST /ahorrospublic/v2/cuenta/{saldos|detalle} - POST /ahorrospublic/v3/cuenta/movimientos - Headers: Authorization Bearer, codigo-canal, x-api-key
 
     FOH-->>GW: BaseAhorrohResponse con data encriptada
 
-    Note over GW: @FohResponseValidate<br/>valida respuesta FOH
+    Note over GW: @FohResponseValidate - valida respuesta FOH
 
-    GW->>ENC: decrypt(encryptedResponse)<br/>campos segun CouldDecrypt
+    GW->>ENC: decrypt(encryptedResponse) - campos segun CouldDecrypt
     ENC-->>GW: response con campos en claro
 
     GW->>GW: Service parser: EncryptedResponse -> Domain model
     GW->>GW: Controller parser: Domain model -> Response DTO
 
     GW-->>UX: 200 OK + BalanceResponse / AhorrohDetail / MovementsResponse
-```
+:::
 
 ### Nota sobre el flujo de encriptacion
 

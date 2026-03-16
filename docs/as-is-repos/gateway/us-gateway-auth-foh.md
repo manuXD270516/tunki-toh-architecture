@@ -122,7 +122,7 @@ Arquitectura hexagonal simplificada con **ports & adapters**:
 
 ## 4. Diagrama de Flujo en el Ecosistema
 
-```mermaid
+::: mermaid
 flowchart TB
     subgraph "Capa UX (BFF)"
         UX_OPS["ux-operations-toh"]
@@ -132,24 +132,24 @@ flowchart TB
     end
 
     subgraph "Foundation Lib"
-        FLIB["lib-foundation-toh 3.4.4<br/>(embebido en cada MS)"]
+        FLIB["lib-foundation-toh 3.4.4 - (embebido en cada MS)"]
     end
 
     subgraph "us-gateway-auth-foh"
         direction TB
-        CTRL_PRIV["AuthFohController<br/>POST /gateway/auth-foh<br/>POST /gateway/auth-foh/user-id"]
-        CTRL_PUB["AuthPublicFohController<br/>POST /gateway/public-auth-foh"]
-        CTRL_OTP["OtpController<br/>POST /gateway/v0/auth-foh/otp"]
+        CTRL_PRIV["AuthFohController - POST /gateway/auth-foh - POST /gateway/auth-foh/user-id"]
+        CTRL_PUB["AuthPublicFohController - POST /gateway/public-auth-foh"]
+        CTRL_OTP["OtpController - POST /gateway/v0/auth-foh/otp"]
         SVC["AuthFohServiceImpl"]
-        ENCRYPT["EncryptAuthFohService<br/>(RSA + AES)"]
-        REDIS["RedisTemplate<br/>(Jedis Standalone)"]
-        ADAPTER["AuthFohAdapter<br/>(Retrofit 3.0)"]
+        ENCRYPT["EncryptAuthFohService - (RSA + AES)"]
+        REDIS["RedisTemplate - (Jedis Standalone)"]
+        ADAPTER["AuthFohAdapter - (Retrofit 3.0)"]
     end
 
     subgraph "Externo"
-        FOH_AUTH["FOH API<br/>/agora/auth/accessToken"]
-        FOH_PUB["FOH API<br/>/agorapublic/auth/accessToken"]
-        FOH_OTP["FOH API<br/>/notificaciones/v1/agora/enviarCodigoSeguridad"]
+        FOH_AUTH["FOH API - /agora/auth/accessToken"]
+        FOH_PUB["FOH API - /agorapublic/auth/accessToken"]
+        FOH_OTP["FOH API - /notificaciones/v1/agora/enviarCodigoSeguridad"]
         REDIS_SRV["Redis Server"]
     end
 
@@ -171,7 +171,7 @@ flowchart TB
     ADAPTER --> FOH_OTP
 
     REDIS --> REDIS_SRV
-```
+:::
 
 ### Flujo de Autenticacion Privada (detallado)
 

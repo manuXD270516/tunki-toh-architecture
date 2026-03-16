@@ -128,40 +128,40 @@ pe.indigital.tunki.us_domain_details_toh/
 
 ## 4. Diagrama de Flujo
 
-```mermaid
+::: mermaid
 sequenceDiagram
-    participant UX as us-ux-details-toh<br/>(Capa UX)
-    participant DOM as us-domain-details-toh<br/>(Este Servicio)
-    participant FOH as FOH API<br/>(apis.tarjetaoh.com.pe)
+    participant UX as us-ux-details-toh - (Capa UX)
+    participant DOM as us-domain-details-toh - (Este Servicio)
+    participant FOH as FOH API - (apis.tarjetaoh.com.pe)
 
-    Note over UX: Post-validacion OTP<br/>Feature SIP #05/#06
+    Note over UX: Post-validacion OTP - Feature SIP #05/#06
 
-    UX->>DOM: POST /domain/detail/toh/v1/card/data<br/>{otpId, cardDigits, mainCard}<br/>Headers: X-User-Id, X-Auth-FOH, X-Transactional-Id
+    UX->>DOM: POST /domain/detail/toh/v1/card/data - {otpId, cardDigits, mainCard} - Headers: X-User-Id, X-Auth-FOH, X-Transactional-Id
 
     Note over DOM: 1. CardDataController recibe request
 
     DOM->>DOM: CardDataServiceImpl.getData()
     DOM->>DOM: CardRepositoryImpl.getDataCard()
 
-    Note over DOM: 2. Construye JWT firmado<br/>ObfuscateJWT.execute(payload)<br/>payload = {otpId, digitosTarjeta, principal}
+    Note over DOM: 2. Construye JWT firmado - ObfuscateJWT.execute(payload) - payload = {otpId, digitosTarjeta, principal}
 
-    DOM->>DOM: buildEncryptedBody()<br/>CardDataFohRequest{jwt: "...signed JWT..."}
+    DOM->>DOM: buildEncryptedBody() - CardDataFohRequest{jwt: "...signed JWT..."}
 
-    Note over DOM: 3. Prepara headers FOH<br/>Authorization: Bearer {X-Auth-FOH}<br/>codigo-canal: 14<br/>x-api-key: {apiKey}
+    Note over DOM: 3. Prepara headers FOH - Authorization: Bearer {X-Auth-FOH} - codigo-canal: 14 - x-api-key: {apiKey}
 
-    DOM->>FOH: POST /tarjetas/v1/tarjetas/verTarjeta<br/>{jwt: "..."}
-    FOH-->>DOM: {codigo: 0, mensaje: "OK",<br/>data: {tokenEncode, dataEncode}}
+    DOM->>FOH: POST /tarjetas/v1/tarjetas/verTarjeta - {jwt: "..."}
+    FOH-->>DOM: {codigo: 0, mensaje: "OK", - data: {tokenEncode, dataEncode}}
 
-    Note over DOM: 4. AOP @FohResponseValidate<br/>Valida codigo != -1, 999, >=1
+    Note over DOM: 4. AOP @FohResponseValidate - Valida codigo != -1, 999, >=1
 
-    DOM->>DOM: 5. Decrypter.decrypt(data)<br/>AES+RSA desencriptacion<br/>CardDataEncrypt -> CardDataFoh
+    DOM->>DOM: 5. Decrypter.decrypt(data) - AES+RSA desencriptacion - CardDataEncrypt -> CardDataFoh
 
-    DOM->>DOM: 6. CardDataParser.toCardData()<br/>Mapea campos FOH a modelo interno
+    DOM->>DOM: 6. CardDataParser.toCardData() - Mapea campos FOH a modelo interno
 
-    DOM->>DOM: 7. Encrypter.encrypt(cardData)<br/>Re-encripta: number, expirationDate, cvv2<br/>con clave publica RSA del cliente
+    DOM->>DOM: 7. Encrypter.encrypt(cardData) - Re-encripta: number, expirationDate, cvv2 - con clave publica RSA del cliente
 
-    DOM-->>UX: CardData {<br/>  number: "encrypted",<br/>  expirationDate: "encrypted",<br/>  cvv2: "encrypted",<br/>  modality: "plain",<br/>  token: "encryptToken",<br/>  ttl: 300<br/>}
-```
+    DOM-->>UX: CardData { -   number: "encrypted", -   expirationDate: "encrypted", -   cvv2: "encrypted", -   modality: "plain", -   token: "encryptToken", -   ttl: 300 - }
+:::
 
 ---
 

@@ -186,7 +186,7 @@ Foundation Layer       Redis (auth cache) + Auth FOH + Core Customer
 
 ### 4.1 Flujo Completo de Pago (Secuencia)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as App Movil
@@ -200,7 +200,7 @@ sequenceDiagram
     DmPay->>FOH: Consultar deuda (us-core-account)
     FOH-->>DmPay: Deuda actual + montos + fechas
     DmPay-->>UXPay: PaymentDetailFohResponse
-    Note over UXPay: PaymentParser transforma<br/>FOH Response -> Domain Model
+    Note over UXPay: PaymentParser transforma - FOH Response -> Domain Model
     UXPay-->>App: PaymentDetailResponse (montos, ITF, fechas)
 
     Note over App, FOH: Fase 2 -- Listar Fuentes de Pago
@@ -222,17 +222,17 @@ sequenceDiagram
 
     Note over App, FOH: Fase 4 -- Ejecutar Pago (ejemplo: OhPay)
     App->>UXPay: POST /payment/toh/v2/ohpay
-    Note over UXPay: PayCreditCardCommandMapper<br/>Request -> Command
+    Note over UXPay: PayCreditCardCommandMapper - Request -> Command
     UXPay->>DmPay: POST /domain/payment/toh/v2/ohpay
     DmPay->>FOH: Ejecutar pago (us-bs-ohpay)
     FOH-->>DmPay: Transaccion exitosa
     DmPay-->>UXPay: PayCreditCard
     UXPay-->>App: Constancia: transactionNumber, amount, name
-```
+:::
 
 ### 4.2 Flujo de Pago con Debito Externo
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as App Movil
@@ -241,7 +241,7 @@ sequenceDiagram
     participant Ext as Pasarela Externa
 
     App->>UXPay: POST /payment/toh/v2/debit/billing
-    Note over UXPay: PaymentDebitCommandMapper<br/>Request -> Command
+    Note over UXPay: PaymentDebitCommandMapper - Request -> Command
     UXPay->>DmPay: POST /domain/payment/toh/v2/debit/billing
     DmPay->>Ext: Generar orden de pago
     Ext-->>DmPay: orderNumber + token + personData
@@ -255,11 +255,11 @@ sequenceDiagram
     Ext-->>DmPay: Estado: aprobado/rechazado
     DmPay-->>UXPay: PaymentDebitConfirmation
     UXPay-->>App: Constancia: orderStatus, operationNumber, paidAmount
-```
+:::
 
 ### 4.3 Flujo de Error en Pago
 
-```mermaid
+::: mermaid
 flowchart TD
     A[POST /ohpay o /ahorramas] --> B{SipCardExecutor.execute}
     B -->|Exito| C[PayCreditCard Response]
@@ -270,7 +270,7 @@ flowchart TD
     F --> G
     G --> H[exception-handler UX mode]
     H --> I[Respuesta formateada para App]
-```
+:::
 
 ---
 

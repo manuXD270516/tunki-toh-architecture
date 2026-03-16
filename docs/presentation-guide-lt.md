@@ -53,37 +53,37 @@ Todo esto se conecta al **FOH Core Banking** (sistema core externo de Financiera
 
 El sistema sigue un patrón **CQRS** (Command Query Responsibility Segregation) con tres capas intermedias entre el cliente y el Core Banking:
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "Cliente"
         APP["📱 App Móvil / Web"]
     end
 
     subgraph "API Gateway"
-        APIGEE["Apigee<br/>API Management"]
+        APIGEE["Apigee - API Management"]
     end
 
     subgraph "Capa 1: UX / BFF — 8 servicios"
         direction TB
-        UX["Transforma requests del frontend<br/>Agrega datos de múltiples fuentes<br/>Maneja versioning de app<br/><b>250 archivos Java el más grande</b>"]
+        UX["Transforma requests del frontend - Agrega datos de múltiples fuentes - Maneja versioning de app - 250 archivos Java el más grande"]
     end
 
     subgraph "Capa 2: Gateway — 6 servicios"
         direction TB
-        GW["Enruta hacia FOH Core Bank<br/>Gestiona encriptación/desencriptación<br/>Cache de tokens y queries<br/><b>207 archivos Java el más grande</b>"]
+        GW["Enruta hacia FOH Core Bank - Gestiona encriptación/desencriptación - Cache de tokens y queries - 207 archivos Java el más grande"]
     end
 
     subgraph "Capa 3: Domain — 3 servicios"
         direction TB
-        DOM["Lógica de negocio<br/>para pagos, datos de tarjeta,<br/>y cambio de PIN<br/><b>104 archivos Java el más grande</b>"]
+        DOM["Lógica de negocio - para pagos, datos de tarjeta, - y cambio de PIN - 104 archivos Java el más grande"]
     end
 
     subgraph "Servicios de Soporte"
-        AUTH["Auth FOH<br/>(Tokens + OTP)"]
-        EXT["ext-foh<br/>(LEGACY Java 8)<br/>Integraciones externas"]
+        AUTH["Auth FOH - (Tokens + OTP)"]
+        EXT["ext-foh - (LEGACY Java 8) - Integraciones externas"]
     end
 
-    FOH[("🏦 FOH Core Banking<br/>(Sistema Externo)")]
+    FOH[("🏦 FOH Core Banking - (Sistema Externo)")]
 
     APP --> APIGEE
     APIGEE --> UX
@@ -98,7 +98,7 @@ graph TB
 
     style EXT fill:#ff6b6b,stroke:#c92a2a,color:#fff
     style FOH fill:#748ffc,stroke:#4c6ef5,color:#fff
-```
+:::
 
 **Lo que esto significa:** Cada request del usuario atraviesa **3 a 4 servicios** antes de llegar al Core Bank. Por ejemplo, cuando un usuario consulta sus movimientos:
 
@@ -631,29 +631,29 @@ Esto genera confusión, mantenimiento triple, y comportamientos inconsistentes e
 
 ## 2.1 Resumen Visual de Problemas
 
-```mermaid
+::: mermaid
 mindmap
-  root((Hallazgos<br/>Críticos))
+  root((Hallazgos - Críticos))
     🔴 Riesgo Alto
-      Sin protección contra<br/>double-submit en pagos
-      Solo 1/19 servicios<br/>con Circuit Breaker
-      Timeouts de 100s<br/>bloquean threads
-      ext-foh en Java 8<br/>sin soporte de seguridad
-      Auth-foh es SPOF<br/>sin fallback
+      Sin protección contra - double-submit en pagos
+      Solo 1/19 servicios - con Circuit Breaker
+      Timeouts de 100s - bloquean threads
+      ext-foh en Java 8 - sin soporte de seguridad
+      Auth-foh es SPOF - sin fallback
     🟡 Riesgo Medio
-      Duplicación de lógica<br/>de pagos en 2 servicios
-      3 variantes de<br/>HTTP client
-      9 versiones distintas<br/>de Spring Boot
-      IPs hardcodeadas<br/>en configuraciones
-      SSL verificación<br/>deshabilitada
+      Duplicación de lógica - de pagos en 2 servicios
+      3 variantes de - HTTP client
+      9 versiones distintas - de Spring Boot
+      IPs hardcodeadas - en configuraciones
+      SSL verificación - deshabilitada
     🟠 Deuda Técnica
-      0 tests en<br/>gw-qproducts-toh
+      0 tests en - gw-qproducts-toh
       MySQL pool max 10
       Sin distributed tracing
       Sin rate limiting
-      V0 endpoints legacy<br/>sin deprecar
-      Redis single instance<br/>para tokens
-```
+      V0 endpoints legacy - sin deprecar
+      Redis single instance - para tokens
+:::
 
 ## 2.2 Hallazgo #1 — Sin protección contra pagos duplicados
 
@@ -773,7 +773,7 @@ Adicionalmente, **SSL hostname verification está deshabilitado** (`hostnameVeri
 
 **Reestructurar 18 microservicios en 15**, organizados en **3 capas por scope de negocio** (Journey, Producto, Negocio), con naming convention uniforme (`jn/pd/bs`), patrones de resiliencia, OTP centralizado y MongoDB como database principal.
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "ACTUAL: 18 servicios (3 capas tecnicas)"
         direction TB
@@ -785,9 +785,9 @@ graph LR
 
     subgraph "NUEVO: 15 servicios (3 capas de negocio)"
         direction TB
-        N0["🟡 1 Journey<br/>jn-sip-toh-dispatcher"]
-        N1["🟠 8 Producto<br/>home · eecc · campaigns · installments<br/>cash-credit · cash-advance · defer · credit-line"]
-        N2["🔵 6 Negocio<br/>payments · product-requests<br/>activation · card-change-pin<br/>card-config · card-cvv-data"]
+        N0["🟡 1 Journey - jn-sip-toh-dispatcher"]
+        N1["🟠 8 Producto - home · eecc · campaigns · installments - cash-credit · cash-advance · defer · credit-line"]
+        N2["🔵 6 Negocio - payments · product-requests - activation · card-change-pin - card-config · card-cvv-data"]
     end
 
     A1 -->|"se redistribuyen"| N0 & N1 & N2
@@ -797,7 +797,7 @@ graph LR
     style N0 fill:#fcc419,stroke:#f59f00,color:#000
     style N1 fill:#ff922b,stroke:#e8590c,color:#fff
     style N2 fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 ## 3.2 ¿Por que 15 servicios y naming convention?
 
@@ -825,13 +825,13 @@ graph LR
 
 ## 3.3 Arquitectura TO-BE v3.4
 
-```mermaid
+::: mermaid
 graph TB
     APP["📱 App SIP"] --> APIGEE["🌐 Apigee"]
     APIGEE --> DISP
 
     subgraph journey ["🟡 JOURNEY (1 MS)"]
-        DISP["jn-sip-toh-dispatcher<br/><i>WebFlux · Channel-Aware</i>"]
+        DISP["jn-sip-toh-dispatcher - <i>WebFlux · Channel-Aware</i>"]
     end
 
     subgraph product ["🟠 PRODUCTO (8 MS)"]
@@ -853,7 +853,7 @@ graph TB
     subgraph business ["🔵 NEGOCIO (6 MS)"]
         direction LR
         B1["payments"]
-        B2["product-requests<br/><i>OTP centralizado</i>"]
+        B2["product-requests - <i>OTP centralizado</i>"]
         B3["activation"]
         B4["card-change-pin"]
         B5["card-config"]
@@ -864,8 +864,8 @@ graph TB
     DISP -->|"Simulations (directo)"| P5 & P6 & P7 & P8
     DISP --> B1 & B2 & B3 & B4 & B5 & B6
 
-    P3 -.->|"Navegacion<br/>(gateway READ)"| P5 & P6 & P7 & P8
-    B2 ==>|"Ejecutar post-OTP<br/>(WRITE)"| P5 & P6 & P7 & P8
+    P3 -.->|"Navegacion - (gateway READ)"| P5 & P6 & P7 & P8
+    B2 ==>|"Ejecutar post-OTP - (WRITE)"| P5 & P6 & P7 & P8
 
     style DISP fill:#fcc419,stroke:#f59f00,color:#000
     style P1 fill:#ff922b,stroke:#e8590c,color:#fff
@@ -882,7 +882,7 @@ graph TB
     style B4 fill:#339af0,stroke:#1c7ed6,color:#fff
     style B5 fill:#339af0,stroke:#1c7ed6,color:#fff
     style B6 fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 > **Leyenda:** 🟠 naranja claro = Producto (`pd-sip-toh-*`), naranja oscuro = Sub-Producto (`pd-sip-toh-*`), 🔵 azul = Negocio (`bs-sip-toh-*`)
 > **Linea punteada (-.->):** Navegacion — `campaigns` actua como gateway READ a sub-productos (elegibilidad, info de campana).
@@ -915,7 +915,7 @@ graph TB
 
 Aplica a: `bs-sip-toh-payments`, `bs-sip-toh-product-requests`, `pd-sip-toh-cash-credit`, `pd-sip-toh-cash-advance`
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant App as 📱 App
     participant Pay as 🔵 bs-sip-toh-payments
@@ -923,7 +923,7 @@ sequenceDiagram
     participant Mongo as 🍃 MongoDB
     participant Core as 🏛️ Core
 
-    App->>Pay: POST /debit-card<br/>X-Idempotency-Key: abc-123
+    App->>Pay: POST /debit-card - X-Idempotency-Key: abc-123
     Pay->>Mongo: Check idempotency key
     alt Ya procesado
         Mongo-->>Pay: Respuesta cacheada
@@ -937,7 +937,7 @@ sequenceDiagram
         Pay-->>App: 200 OK
         Mongo-->>Mongo: Change Stream → Pub/Sub
     end
-```
+:::
 
 ### ADR-004: Strangler Fig para migracion gradual
 
@@ -973,7 +973,7 @@ sequenceDiagram
 
 ## 3.5 Reduccion de Hops
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "ACTUAL: 4 hops"
         C1["App"] -->|"5ms"| AP1["Apigee"]
@@ -993,7 +993,7 @@ graph LR
     style GW fill:#ffc9c9,stroke:#e03131
     style DISP2 fill:#fcc419,stroke:#f59f00
     style MS fill:#d3f9d8,stroke:#2f9e44
-```
+:::
 
 **Ahorro:** 20-40ms de latencia + eliminacion de 2 ciclos de serializacion/deserializacion por request.
 
@@ -1005,7 +1005,7 @@ graph LR
 
 ## 4.1 Timeline de Migracion (~38 semanas)
 
-```mermaid
+::: mermaid
 gantt
     title Migracion v3.4 (~38 semanas)
     dateFormat YYYY-MM-DD
@@ -1042,7 +1042,7 @@ gantt
 
     section Phase 4 — Cleanup (2 sem)
     Decommission legacy repos                 :cl, after c3, 14d
-```
+:::
 
 | Phase | Duracion | Que se logra | Repos legacy eliminados |
 |-------|----------|-------------|------------------------|
@@ -1076,7 +1076,7 @@ gantt
 
 ## 4.3 Comparativa AS-IS vs TO-BE v3.4
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "AS-IS (18 repos)"
         direction TB
@@ -1125,7 +1125,7 @@ graph TB
     style TO5 fill:#d3f9d8,stroke:#2f9e44
     style TO7 fill:#d3f9d8,stroke:#2f9e44
     style TO9 fill:#d3f9d8,stroke:#2f9e44
-```
+:::
 
 ---
 

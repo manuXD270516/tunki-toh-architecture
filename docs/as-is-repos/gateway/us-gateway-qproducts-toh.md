@@ -107,16 +107,16 @@ pe.indigital.tunki.gateway/
 
 ## 4. Diagrama de Flujo
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant UX as us-ux-toh
     participant GW as us-gateway-qproducts-toh
     participant Redis as Redis Cache
     participant FOH as FOH API (Financiera OH)
 
-    UX->>GW: POST /gateway/qproducts/v1<br/>{documentNumber, documentType}<br/>Header: X-Auth-FOH
+    UX->>GW: POST /gateway/qproducts/v1 - {documentNumber, documentType} - Header: X-Auth-FOH
 
-    GW->>Redis: @Cacheable lookup<br/>key: "documentType:documentNumber"
+    GW->>Redis: @Cacheable lookup - key: "documentType:documentNumber"
 
     alt Cache HIT
         Redis-->>GW: List ProductDetailResponse
@@ -127,7 +127,7 @@ sequenceDiagram
         GW->>GW: 1. Generar token AES aleatorio
         GW->>GW: 2. Encriptar token con RSA (clave publica FOH)
         GW->>GW: 3. Encriptar documentNumber y documentType con AES
-        GW->>FOH: POST /productospublic/v3/cuenta/productos<br/>{token, tipoDocumento, numeroDocumento}
+        GW->>FOH: POST /productospublic/v3/cuenta/productos - {token, tipoDocumento, numeroDocumento}
         FOH-->>GW: ProductFohResponse {codigo, mensaje, resultado}
         Note over GW: ProductFohParser
         GW->>GW: 4. Desencriptar token RSA (clave privada)
@@ -135,7 +135,7 @@ sequenceDiagram
         GW->>Redis: Almacenar en cache (TTL: 60 min)
         GW-->>UX: 200 OK - Lista de productos
     end
-```
+:::
 
 **Flujo de invalidacion (DELETE /cache):** Ejecuta `@CacheEvict` y luego re-invoca `getProducts()` para repoblar cache con datos frescos de FOH.
 

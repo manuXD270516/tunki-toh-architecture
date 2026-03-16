@@ -56,45 +56,45 @@ El ecosistema Tunki TOH consta de **18 microservicios activos** (+ 1 repo vacio:
 
 ### 2.1 Diagrama de Capas Completo
 
-```mermaid
+::: mermaid
 graph TB
-    APP["App Movil / Web"] --> APIGEE["Apigee API Gateway<br/>Rate Limit - Routing"]
+    APP["App Movil / Web"] --> APIGEE["Apigee API Gateway - Rate Limit - Routing"]
 
     subgraph ux ["CAPA UX (BFF) — 8 Microservicios"]
         direction LR
-        UX_CMD["us-ux-cmd-toh-apigee<br/><i>16 controllers<br/>Comandos TC</i>"]
-        UX_QRY["us-ux-qry-toh-apigee<br/><i>15 controllers<br/>Consultas TC</i>"]
-        UX_EECC["us-ux-qry-toh-eecc<br/><i>2 controllers<br/>Estado de Cuenta</i>"]
-        UX_PAY["us-ux-payment-toh<br/><i>2 controllers<br/>Pagos</i>"]
-        UX_OPS["us-ux-operations-toh<br/><i>1 controller<br/>PIN (Circuit Breaker)</i>"]
-        UX_DET["us-ux-details-toh<br/><i>1 controller<br/>Datos Tarjeta + OTP</i>"]
-        UX_AHO["us-ux-ahorroh<br/><i>1 controller<br/>Cuenta AhorroH</i>"]
-        UX_TOH["us-ux-toh<br/><i>Legacy BFF<br/>MySQL + Redis</i>"]
+        UX_CMD["us-ux-cmd-toh-apigee - <i>16 controllers - Comandos TC</i>"]
+        UX_QRY["us-ux-qry-toh-apigee - <i>15 controllers - Consultas TC</i>"]
+        UX_EECC["us-ux-qry-toh-eecc - <i>2 controllers - Estado de Cuenta</i>"]
+        UX_PAY["us-ux-payment-toh - <i>2 controllers - Pagos</i>"]
+        UX_OPS["us-ux-operations-toh - <i>1 controller - PIN (Circuit Breaker)</i>"]
+        UX_DET["us-ux-details-toh - <i>1 controller - Datos Tarjeta + OTP</i>"]
+        UX_AHO["us-ux-ahorroh - <i>1 controller - Cuenta AhorroH</i>"]
+        UX_TOH["us-ux-toh - <i>Legacy BFF - MySQL + Redis</i>"]
     end
 
     subgraph gw ["CAPA GATEWAY — 6 Microservicios"]
         direction LR
-        GW_AUTH["us-gateway-auth-foh<br/><i>OAuth2 Tokens</i>"]
-        GW_CMD["us-gateway-cmd-toh<br/><i>13 controllers<br/>Proxy CMD -> FOH</i>"]
-        GW_QRY["us-gateway-qry-toh<br/><i>14 controllers<br/>Proxy QRY -> FOH</i>"]
-        GW_EECC["us-gateway-qry-toh-eecc<br/><i>EECC -> FOH</i>"]
-        GW_PROD["us-gateway-qproducts<br/><i>Productos + Cache</i>"]
-        GW_AHO["us-gateway-qry-ahorroh<br/><i>AhorroH -> FOH</i>"]
+        GW_AUTH["us-gateway-auth-foh - <i>OAuth2 Tokens</i>"]
+        GW_CMD["us-gateway-cmd-toh - <i>13 controllers - Proxy CMD -> FOH</i>"]
+        GW_QRY["us-gateway-qry-toh - <i>14 controllers - Proxy QRY -> FOH</i>"]
+        GW_EECC["us-gateway-qry-toh-eecc - <i>EECC -> FOH</i>"]
+        GW_PROD["us-gateway-qproducts - <i>Productos + Cache</i>"]
+        GW_AHO["us-gateway-qry-ahorroh - <i>AhorroH -> FOH</i>"]
     end
 
     subgraph dm ["CAPA DOMAIN — 3 Microservicios"]
         direction LR
-        DM_DET["us-domain-details-toh<br/><i>Datos Tarjeta<br/>RSA+AES + JWT</i>"]
-        DM_OPS["us-domain-operations-toh<br/><i>Cambio PIN<br/>Encryption</i>"]
-        DM_PAY["us-domain-payment-toh<br/><i>Pagos<br/>Multi-fuente</i>"]
+        DM_DET["us-domain-details-toh - <i>Datos Tarjeta - RSA+AES + JWT</i>"]
+        DM_OPS["us-domain-operations-toh - <i>Cambio PIN - Encryption</i>"]
+        DM_PAY["us-domain-payment-toh - <i>Pagos - Multi-fuente</i>"]
     end
 
     subgraph ext ["SERVICIO EXTERNO — Legacy"]
-        EXT_FOH["us-ext-foh<br/><i>Java 1.8 / SB 2.3<br/>Adaptador 9 Core Services</i>"]
+        EXT_FOH["us-ext-foh - <i>Java 1.8 / SB 2.3 - Adaptador 9 Core Services</i>"]
     end
 
     subgraph foh ["FOH API (Financiera OH)"]
-        FOH_API["apis-saas.financieraoh.local<br/>apis.tarjetaoh.com.pe"]
+        FOH_API["apis-saas.financieraoh.local - apis.tarjetaoh.com.pe"]
     end
 
     subgraph core ["9 Core Services Internos"]
@@ -134,34 +134,34 @@ graph TB
     EXT_FOH --> CS_CUST & CS_ACC & CS_OPS & CS_USER & CS_WORK & CS_COMM & CS_NOTIF & CS_CACHE & CS_PROF
 
     %% Foundation auth flow (transversal)
-    UX_CMD & UX_QRY & UX_DET & UX_PAY -.->|"Foundation lib<br/>auto-auth"| GW_AUTH
-    GW_AUTH -.->|"Token cache<br/>Redis 250s"| CS_CUST
+    UX_CMD & UX_QRY & UX_DET & UX_PAY -.->|"Foundation lib - auto-auth"| GW_AUTH
+    GW_AUTH -.->|"Token cache - Redis 250s"| CS_CUST
 
     style EXT_FOH fill:#ff6b6b,stroke:#e03131,color:#fff
     style UX_TOH fill:#ffa94d,stroke:#e8590c,color:#fff
     style GW_AUTH fill:#51cf66,stroke:#2b8a3e,color:#fff
     style FOH_API fill:#748ffc,stroke:#4263eb,color:#fff
-```
+:::
 
 ### 2.2 Patron CQRS AS-IS
 
 La arquitectura actual implementa CQRS (Command Query Responsibility Segregation) con separacion fisica de servicios:
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "COMMAND (Escritura)"
         direction TB
-        C1["us-ux-cmd-toh-apigee<br/>(UX)"] --> C2["us-gateway-cmd-toh<br/>(Gateway)"] --> C3["FOH API<br/>(Mutaciones)"]
+        C1["us-ux-cmd-toh-apigee - (UX)"] --> C2["us-gateway-cmd-toh - (Gateway)"] --> C3["FOH API - (Mutaciones)"]
     end
 
     subgraph "QUERY (Lectura)"
         direction TB
-        Q1["us-ux-qry-toh-apigee<br/>(UX)"] --> Q2["us-gateway-qry-toh<br/>(Gateway)"] --> Q3["FOH API<br/>(Consultas)"]
+        Q1["us-ux-qry-toh-apigee - (UX)"] --> Q2["us-gateway-qry-toh - (Gateway)"] --> Q3["FOH API - (Consultas)"]
     end
 
     subgraph "DOMAIN (Flujos especializados)"
         direction TB
-        D1["us-ux-payment-toh<br/>us-ux-details-toh<br/>us-ux-operations-toh"] --> D2["us-domain-payment-toh<br/>us-domain-details-toh<br/>us-domain-operations-toh"] --> D3["FOH API<br/>(Operaciones)"]
+        D1["us-ux-payment-toh - us-ux-details-toh - us-ux-operations-toh"] --> D2["us-domain-payment-toh - us-domain-details-toh - us-domain-operations-toh"] --> D3["FOH API - (Operaciones)"]
     end
 
     style C1 fill:#339af0,stroke:#1c7ed6,color:#fff
@@ -170,11 +170,11 @@ graph LR
     style Q2 fill:#ff922b,stroke:#e8590c,color:#fff
     style D1 fill:#b197fc,stroke:#7950f2,color:#fff
     style D2 fill:#b197fc,stroke:#7950f2,color:#fff
-```
+:::
 
 ### 2.3 Flujo de Request Tipico (Command)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as App Movil
@@ -209,7 +209,7 @@ sequenceDiagram
     GWCmd-->>UX: Gateway response (SIMPLE format)
     UX-->>Apigee: UX response (UX format)
     Apigee-->>App: 200 OK
-```
+:::
 
 > **Problema identificado:** El flujo tipico involucra **4 hops** (App -> Apigee -> UX -> Gateway -> FOH), con autenticacion y resolucion de cliente en cada request. Los timeouts de 100s se acumulan en cascade.
 
@@ -221,7 +221,7 @@ sequenceDiagram
 
 Cada microservicio actual se mapea a uno o mas de los 12 MS propuestos en v3, organizados en 3 scopes de negocio segun la clasificacion de Diego Humpire:
 
-```mermaid
+::: mermaid
 graph TB
     subgraph asis ["AS-IS: 18 Microservicios (4 capas)"]
         direction LR
@@ -322,7 +322,7 @@ graph TB
     style S4 fill:#b197fc,stroke:#7950f2,color:#fff
     style E1 fill:#ff6b6b,stroke:#e03131,color:#fff
     style G1 fill:#ff6b6b,stroke:#e03131,color:#fff
-```
+:::
 
 ### 3.2 Tabla de Mapeo Detallado
 
@@ -358,7 +358,7 @@ graph TB
 
 ### 3.4 Impacto: De 4 Capas a Flat
 
-```mermaid
+::: mermaid
 graph LR
     subgraph asis ["AS-IS: 4 capas, 4 hops"]
         direction TB
@@ -375,7 +375,7 @@ graph LR
     style C fill:#339af0,stroke:#1c7ed6,color:#fff
     style D fill:#ff922b,stroke:#e8590c,color:#fff
     style H fill:#51cf66,stroke:#2b8a3e,color:#fff
-```
+:::
 
 > **Beneficio principal:** Reduccion de latencia de ~4 hops (UX->GW->Domain->FOH) a ~2 hops (MS->CoreService). Eliminacion de 10 servicios intermediarios.
 
@@ -570,7 +570,7 @@ graph LR
 
 **Relacion con flujo de negocio:** Este servicio alimenta la **vista principal (home)** de la tarjeta. Cuando el usuario abre su tarjeta SIP, se llaman los endpoints de transactions, campaigns y config. Los **banners de campañas** mostrados aqui son el trigger para que el usuario navegue a los 4 sub-productos (cash-credit, maxicash, defer, credit-line).
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "us-ux-qry-toh-apigee: Hub de Lectura"
         T["transactions"] --> PROD["pd-sip-toh-home"]
@@ -587,7 +587,7 @@ graph LR
     style CUOTAS fill:#339af0,color:#fff
     style MX fill:#b197fc,color:#fff
     style DF fill:#b197fc,color:#fff
-```
+:::
 
 **Endpoints v1 (`/q-toh/v1`):**
 | Metodo | Path | Controller | Descripcion |
@@ -710,7 +710,7 @@ graph LR
 
 **Relacion con flujo de negocio:** Features SIP #09, #10, #11. El usuario llega desde la vista de producto (ux-product) haciendo tap en "Pagar Tarjeta". Flujo: Ver detalle de deuda -> Seleccionar fuente de fondos -> Validar -> Ejecutar pago. Es **write-heavy y transaccional** — en v3 requiere idempotency key y distributed lock.
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as App
@@ -736,7 +736,7 @@ sequenceDiagram
     DmPay->>FOH: Ejecutar pago
     DmPay-->>UXPay: Pago exitoso
     UXPay-->>App: Constancia de pago
-```
+:::
 
 **Endpoints:**
 | Metodo | Path | Controller | Descripcion |
@@ -1268,7 +1268,7 @@ sequenceDiagram
 
 **Relacion con flujo de negocio:** Features SIP #09, #10, #11. Es la capa domain de pagos — orquesta: FOH API (detalle de deuda), us-core-account (cuentas disponibles), us-bs-ohpay (pago OhPay), us-bs-ahorramas (pago Ahorramas), us-gateway-processor-entity (procesador).
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "us-domain-payment-toh: Orquestacion de Pagos"
         DET["GET /details"]
@@ -1280,11 +1280,11 @@ graph TB
     end
 
     subgraph "Integraciones Externas"
-        FOH["FOH API<br/>Detalle deuda"]
-        BS_OH["us-bs-ohpay<br/>Pago OhPay"]
-        BS_AH["us-bs-ahorramas<br/>Pago Ahorramas"]
-        CORE_ACC["us-core-account<br/>Cuentas"]
-        PROC["us-gateway-processor<br/>Procesador"]
+        FOH["FOH API - Detalle deuda"]
+        BS_OH["us-bs-ohpay - Pago OhPay"]
+        BS_AH["us-bs-ahorramas - Pago Ahorramas"]
+        CORE_ACC["us-core-account - Cuentas"]
+        PROC["us-gateway-processor - Procesador"]
     end
 
     DET --> FOH
@@ -1296,7 +1296,7 @@ graph TB
     style DET fill:#339af0,color:#fff
     style OHPAY fill:#339af0,color:#fff
     style AHORR fill:#339af0,color:#fff
-```
+:::
 
 **Endpoints:**
 | Metodo | Path | Controller | Descripcion |
@@ -1352,24 +1352,24 @@ graph TB
 - **Datos de usuario:** Consulta y actualizacion (email, telefono)
 - **Pub/Sub:** Eventos de operaciones completadas/fallidas, transferencias interoperabilidad
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "us-ext-foh: Adaptador Legacy"
-        FOH_CTRL["FohController<br/>user data, email, phone"]
-        NOTIF["NotificationRestAdapter<br/>disbursements, transactions<br/>interoperability"]
-        MON["MonitorController<br/>processor data"]
+        FOH_CTRL["FohController - user data, email, phone"]
+        NOTIF["NotificationRestAdapter - disbursements, transactions - interoperability"]
+        MON["MonitorController - processor data"]
     end
 
     subgraph "9 Core Services"
-        CS1["us-core-customer<br/>(5s timeout)"]
-        CS2["us-core-account<br/>(100s timeout)"]
-        CS3["us-core-operation<br/>(100s timeout)"]
-        CS4["us-core-user<br/>(5s timeout)"]
-        CS5["us-core-worker<br/>(100s timeout)"]
-        CS6["us-core-commerce<br/>(100s timeout)"]
-        CS7["us-component-notification<br/>(100s timeout)"]
-        CS8["us-component-cache<br/>(5s timeout)"]
-        CS9["us-ux-customer-profile<br/>(5s timeout)"]
+        CS1["us-core-customer - (5s timeout)"]
+        CS2["us-core-account - (100s timeout)"]
+        CS3["us-core-operation - (100s timeout)"]
+        CS4["us-core-user - (5s timeout)"]
+        CS5["us-core-worker - (100s timeout)"]
+        CS6["us-core-commerce - (100s timeout)"]
+        CS7["us-component-notification - (100s timeout)"]
+        CS8["us-component-cache - (5s timeout)"]
+        CS9["us-ux-customer-profile - (5s timeout)"]
     end
 
     subgraph "GCP Pub/Sub"
@@ -1389,7 +1389,7 @@ graph TB
     style FOH_CTRL fill:#ff6b6b,stroke:#e03131,color:#fff
     style NOTIF fill:#ff6b6b,stroke:#e03131,color:#fff
     style MON fill:#ff6b6b,stroke:#e03131,color:#fff
-```
+:::
 
 **Endpoints:**
 | Metodo | Path | Controller | Descripcion |
@@ -1515,7 +1515,7 @@ Auth (transversal):
 
 El siguiente diagrama muestra el recorrido tipico de un usuario de Tarjeta OH en la app, y que microservicios se activan en cada paso:
 
-```mermaid
+::: mermaid
 journey
     title Journey del Usuario Tarjeta OH
     section Abrir Tarjeta OH
@@ -1539,11 +1539,11 @@ journey
     section Cambiar PIN
       Solicitar OTP: 3: us-ux-operations, dm-operations
       Cambiar PIN: 2: us-ux-operations, dm-operations, FOH
-```
+:::
 
 ### 6.6 Distribucion de Features SIP por Microservicio AS-IS
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "15 Features SIP"
         F01["#01 Vista Producto"]
@@ -1564,17 +1564,17 @@ graph TB
     end
 
     subgraph "MS que concentran MULTIPLES features"
-        CMD["us-ux-cmd-toh-apigee<br/>11 features"]
-        QRY["us-ux-qry-toh-apigee<br/>8 features"]
+        CMD["us-ux-cmd-toh-apigee - 11 features"]
+        QRY["us-ux-qry-toh-apigee - 8 features"]
     end
 
     subgraph "MS especializados (1-3 features)"
-        PAY["us-ux-payment-toh<br/>3 features"]
-        OPS["us-ux-operations-toh<br/>1 feature"]
-        DET["us-ux-details-toh<br/>2 features"]
-        EECC["us-ux-qry-toh-eecc<br/>1 feature"]
-        TOH["us-ux-toh<br/>1 feature"]
-        AHO["us-ux-ahorroh<br/>1 feature"]
+        PAY["us-ux-payment-toh - 3 features"]
+        OPS["us-ux-operations-toh - 1 feature"]
+        DET["us-ux-details-toh - 2 features"]
+        EECC["us-ux-qry-toh-eecc - 1 feature"]
+        TOH["us-ux-toh - 1 feature"]
+        AHO["us-ux-ahorroh - 1 feature"]
     end
 
     F02 & F03 & F09 & F10 & F11 & F12 & F13 & F14 & F15 & F16 --> CMD
@@ -1586,7 +1586,7 @@ graph TB
 
     style CMD fill:#ff6b6b,stroke:#e03131,color:#fff
     style QRY fill:#ffa94d,stroke:#e8590c,color:#fff
-```
+:::
 
 > **Problema principal AS-IS:** `us-ux-cmd-toh-apigee` concentra **11 de 15 features** (73%) y `us-ux-qry-toh-apigee` concentra **8 features** de lectura. En v3, estas features se distribuyen en 14 MS especializados por scope de negocio.
 
@@ -1746,7 +1746,7 @@ Esta seccion presenta una comparacion tecnica exhaustiva entre la arquitectura a
 
 ### 9.1 Vista General de la Transformacion
 
-```mermaid
+::: mermaid
 graph TB
     subgraph before ["ANTES (AS-IS)"]
         direction TB
@@ -1756,7 +1756,7 @@ graph TB
         B_GW --> B_FOH["FOH API"]
         B_UX --> B_DM["3 Domain"]
         B_DM --> B_FOH
-        B_EXT["1 ext-foh<br/>Java 1.8"] --> B_CORE["9 Core Services"]
+        B_EXT["1 ext-foh - Java 1.8"] --> B_CORE["9 Core Services"]
 
         B_REDIS_J["Redis Jedis"]
         B_REDIS_R["Redis Redisson"]
@@ -1773,11 +1773,11 @@ graph TB
 
         A_PROD & A_NEG & A_SUB --> A_CORE["8 Core Services"]
 
-        A_MONGO[("MongoDB 7.x<br/>12 databases")]
-        A_REDIS["Redis Cluster<br/>+ Caffeine L1"]
+        A_MONGO[("MongoDB 7.x - 12 databases")]
+        A_REDIS["Redis Cluster - + Caffeine L1"]
     end
 
-    before -.->|"Migracion v3<br/>18 → 14 MS<br/>4 capas → 1 capa<br/>~120 ep → ~65 ep"| after
+    before -.->|"Migracion v3 - 18 → 14 MS - 4 capas → 1 capa - ~120 ep → ~65 ep"| after
 
     style B_EXT fill:#ff6b6b,stroke:#e03131,color:#fff
     style B_MYSQL fill:#ff6b6b,stroke:#e03131,color:#fff
@@ -1786,7 +1786,7 @@ graph TB
     style A_SUB fill:#b197fc,stroke:#7950f2,color:#fff
     style A_MONGO fill:#00684a,stroke:#004d40,color:#fff
     style A_REDIS fill:#51cf66,stroke:#2b8a3e,color:#fff
-```
+:::
 
 ### 9.2 Comparacion Tecnica Completa
 
@@ -1814,17 +1814,17 @@ graph TB
 
 #### ANTES: Cadena de 4 capas con CQRS fisico
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App Movil
     participant Apigee as 🌐 Apigee
-    participant UX as UX BFF<br/>(us-ux-cmd-toh)
+    participant UX as UX BFF - (us-ux-cmd-toh)
     participant Foundation as Foundation Lib
-    participant GWAuth as GW Auth<br/>(us-gw-auth-foh)
+    participant GWAuth as GW Auth - (us-gw-auth-foh)
     participant Redis as Redis (Jedis)
     participant CoreCust as us-core-customer
-    participant GWCmd as GW Command<br/>(us-gw-cmd-toh)
+    participant GWCmd as GW Command - (us-gw-cmd-toh)
     participant FOH as FOH API
 
     Note over App,FOH: ANTES: 4 hops, 100s timeouts, sin circuit breaker
@@ -1848,22 +1848,22 @@ sequenceDiagram
 
     UX->>GWCmd: POST /gateway/v1/ctoh/payment (hop 3)
     GWCmd->>FOH: POST payment (hop 4)
-    Note over GWCmd,FOH: Timeout: 100s!<br/>Sin Circuit Breaker!
+    Note over GWCmd,FOH: Timeout: 100s! - Sin Circuit Breaker!
     FOH-->>GWCmd: Response
     GWCmd-->>UX: Simple format
     UX-->>Apigee: UX format
     Apigee-->>App: 200 OK
     Note over App,FOH: Latencia total: 4 hops + auth + customer = ~800ms-2s (happy path)
-```
+:::
 
 #### DESPUES: Flat con integracion directa
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App Movil
     participant Apigee as 🌐 Apigee
-    participant MS as 🔵 ux-payments<br/>(MS unico)
+    participant MS as 🔵 ux-payments - (MS unico)
     participant Redis as 🔴 Redis Cluster
     participant Mongo as 🍃 MongoDB
     participant CoreAcc as us-core-account
@@ -1872,7 +1872,7 @@ sequenceDiagram
     participant PubSub as ☁️ Pub/Sub
 
     Note over App,PubSub: DESPUES: 2 hops, per-endpoint timeout, circuit breaker
-    App->>Apigee: POST /bs-sip-toh-payments/v1/debit-card<br/>X-Idempotency-Key: idem-123
+    App->>Apigee: POST /bs-sip-toh-payments/v1/debit-card - X-Idempotency-Key: idem-123
     Apigee->>MS: Forward (hop 1)
 
     rect rgb(235, 255, 235)
@@ -1885,10 +1885,10 @@ sequenceDiagram
     rect rgb(235, 235, 255)
         Note over MS,CoreOps: Integracion directa con core (hop 2)
         MS->>CoreAcc: GET cuentas del cliente
-        Note over MS,CoreAcc: @EndpointTimeout(5s)<br/>Circuit Breaker: ON
+        Note over MS,CoreAcc: @EndpointTimeout(5s) - Circuit Breaker: ON
         CoreAcc-->>MS: Cuentas disponibles
         MS->>CoreOps: POST ejecutar pago
-        Note over MS,CoreOps: @EndpointTimeout(10s)<br/>Circuit Breaker: ON
+        Note over MS,CoreOps: @EndpointTimeout(10s) - Circuit Breaker: ON
         CoreOps-->>MS: Pago confirmado
     end
 
@@ -1902,30 +1902,30 @@ sequenceDiagram
     Mongo-->>PubSub: Domain Event: PaymentCompleted
 
     Note over App,PubSub: Latencia total: 2 hops = ~200ms-500ms (happy path)
-```
+:::
 
 ### 9.4 Capa de Datos: Antes vs Despues
 
-```mermaid
+::: mermaid
 graph TB
     subgraph before ["ANTES: Datos"]
         direction TB
-        B1["MySQL<br/>(solo us-ux-toh)<br/>HikariCP min:2 max:10"]
-        B2["Redis Jedis<br/>(us-ux-toh, ext-foh, gw-auth)"]
-        B3["Redis Redisson<br/>(gw-qry-toh)"]
-        B4["Redis Spring Data<br/>(gw-qproducts)"]
-        B5["Redis via Foundation<br/>(7 servicios)<br/>Solo auth token cache"]
-        B6["Sin persistencia<br/>(10 servicios)"]
-        B7["GCP Pub/Sub ad-hoc<br/>(solo 2 MS)"]
+        B1["MySQL - (solo us-ux-toh) - HikariCP min:2 max:10"]
+        B2["Redis Jedis - (us-ux-toh, ext-foh, gw-auth)"]
+        B3["Redis Redisson - (gw-qry-toh)"]
+        B4["Redis Spring Data - (gw-qproducts)"]
+        B5["Redis via Foundation - (7 servicios) - Solo auth token cache"]
+        B6["Sin persistencia - (10 servicios)"]
+        B7["GCP Pub/Sub ad-hoc - (solo 2 MS)"]
     end
 
     subgraph after ["DESPUES: Datos"]
         direction TB
-        A1[("MongoDB 7.x<br/>Replica Set<br/>12 databases<br/>(1 por MS)")]
-        A2["Redis Cluster 7.x<br/>6 nodos<br/>Cache L2 unificado"]
-        A3["Caffeine L1<br/>(solo 4 MS Producto)<br/>In-memory, TTL cortos"]
-        A4["MongoDB Change Streams<br/>Outbox pattern (~50ms)<br/>Write-heavy MS"]
-        A5["GCP Pub/Sub<br/>Domain events<br/>Cross-MS communication"]
+        A1[("MongoDB 7.x - Replica Set - 12 databases - (1 por MS)")]
+        A2["Redis Cluster 7.x - 6 nodos - Cache L2 unificado"]
+        A3["Caffeine L1 - (solo 4 MS Producto) - In-memory, TTL cortos"]
+        A4["MongoDB Change Streams - Outbox pattern (~50ms) - Write-heavy MS"]
+        A5["GCP Pub/Sub - Domain events - Cross-MS communication"]
     end
 
     B1 -.->|"Eliminado"| A1
@@ -1938,7 +1938,7 @@ graph TB
     style A1 fill:#00684a,stroke:#004d40,color:#fff
     style A2 fill:#51cf66,stroke:#2b8a3e,color:#fff
     style A3 fill:#ffd43b,stroke:#fab005,color:#333
-```
+:::
 
 **Cambios clave en la capa de datos:**
 
@@ -1954,28 +1954,28 @@ graph TB
 
 ### 9.5 Resiliencia: Antes vs Despues
 
-```mermaid
+::: mermaid
 graph LR
     subgraph before ["ANTES: Resiliencia"]
         direction TB
-        RB1["Circuit Breaker<br/>✅ 1/18 MS<br/>(solo operations-toh)"]
-        RB2["Timeouts<br/>⚠️ 100s uniformes<br/>(14/18 MS)"]
-        RB3["Retry<br/>❌ No implementado"]
-        RB4["Bulkhead<br/>❌ No implementado"]
-        RB5["Rate Limit<br/>⚠️ Solo en Apigee"]
-        RB6["Idempotency<br/>❌ No implementado"]
-        RB7["Distributed Lock<br/>❌ No implementado"]
+        RB1["Circuit Breaker - ✅ 1/18 MS - (solo operations-toh)"]
+        RB2["Timeouts - ⚠️ 100s uniformes - (14/18 MS)"]
+        RB3["Retry - ❌ No implementado"]
+        RB4["Bulkhead - ❌ No implementado"]
+        RB5["Rate Limit - ⚠️ Solo en Apigee"]
+        RB6["Idempotency - ❌ No implementado"]
+        RB7["Distributed Lock - ❌ No implementado"]
     end
 
     subgraph after ["DESPUES: Resiliencia"]
         direction TB
-        RA1["Circuit Breaker<br/>✅ 14/14 MS<br/>(Resilience4j)"]
-        RA2["@EndpointTimeout<br/>✅ 4 tiers<br/>3s / 5s / 10s / 15s"]
-        RA3["Retry<br/>✅ Resilience4j<br/>max 2, exponential backoff"]
-        RA4["Bulkhead<br/>✅ Resilience4j<br/>Thread isolation per-core"]
-        RA5["Rate Limit<br/>✅ Apigee + App-level"]
-        RA6["Idempotency<br/>✅ X-Idempotency-Key<br/>MongoDB TTL 24h"]
-        RA7["Distributed Lock<br/>✅ Redis SETNX<br/>TTL 30s per-user"]
+        RA1["Circuit Breaker - ✅ 14/14 MS - (Resilience4j)"]
+        RA2["@EndpointTimeout - ✅ 4 tiers - 3s / 5s / 10s / 15s"]
+        RA3["Retry - ✅ Resilience4j - max 2, exponential backoff"]
+        RA4["Bulkhead - ✅ Resilience4j - Thread isolation per-core"]
+        RA5["Rate Limit - ✅ Apigee + App-level"]
+        RA6["Idempotency - ✅ X-Idempotency-Key - MongoDB TTL 24h"]
+        RA7["Distributed Lock - ✅ Redis SETNX - TTL 30s per-user"]
     end
 
     RB1 -.-> RA1
@@ -1998,7 +1998,7 @@ graph LR
     style RA4 fill:#51cf66,stroke:#2b8a3e,color:#fff
     style RA6 fill:#51cf66,stroke:#2b8a3e,color:#fff
     style RA7 fill:#51cf66,stroke:#2b8a3e,color:#fff
-```
+:::
 
 **Analisis de impacto en resiliencia:**
 
@@ -2013,41 +2013,41 @@ graph LR
 
 ### 9.6 Stack Tecnologico: Antes vs Despues
 
-```mermaid
+::: mermaid
 graph TB
     subgraph before ["ANTES: Stack"]
         direction LR
         subgraph runtime_b ["Runtime"]
-            J8["Java 1.8<br/>(1 MS: ext-foh)"]
-            J21["Java 21<br/>(17 MS)"]
-            SB2["Spring Boot 2.3<br/>(1 MS)"]
-            SB3["Spring Boot 3.4-3.5<br/>(17 MS)"]
+            J8["Java 1.8 - (1 MS: ext-foh)"]
+            J21["Java 21 - (17 MS)"]
+            SB2["Spring Boot 2.3 - (1 MS)"]
+            SB3["Spring Boot 3.4-3.5 - (17 MS)"]
         end
         subgraph threading_b ["Threading"]
-            VT_ON["Virtual Threads ON<br/>(7 MS / 39%)"]
-            VT_OFF["Virtual Threads OFF<br/>(11 MS / 61%)"]
+            VT_ON["Virtual Threads ON - (7 MS / 39%)"]
+            VT_OFF["Virtual Threads OFF - (11 MS / 61%)"]
         end
         subgraph libs_b ["Foundation Libs"]
-            FL1["foundation-toh-httpclient<br/>(7 MS)"]
-            FL2["lib-foundation-toh<br/>(3 MS)"]
-            FL3["sip + encryption<br/>(5 MS)"]
-            FL4["Retrofit/OkHttp<br/>(2 MS)"]
-            FL5["tunki-encrypt-util<br/>(4 MS)"]
+            FL1["foundation-toh-httpclient - (7 MS)"]
+            FL2["lib-foundation-toh - (3 MS)"]
+            FL3["sip + encryption - (5 MS)"]
+            FL4["Retrofit/OkHttp - (2 MS)"]
+            FL5["tunki-encrypt-util - (4 MS)"]
         end
     end
 
     subgraph after ["DESPUES: Stack"]
         direction LR
         subgraph runtime_a ["Runtime"]
-            J25["Java 25 LTS<br/>(14/14 MS)"]
-            SB4["Spring Boot 4.0<br/>Spring Framework 7<br/>Jakarta EE 11"]
+            J25["Java 25 LTS - (14/14 MS)"]
+            SB4["Spring Boot 4.0 - Spring Framework 7 - Jakarta EE 11"]
         end
         subgraph threading_a ["Threading"]
-            VT_ALL["Virtual Threads<br/>(14/14 MS = 100%)<br/>o Full WebFlux"]
+            VT_ALL["Virtual Threads - (14/14 MS = 100%) - o Full WebFlux"]
         end
         subgraph libs_a ["Foundation Libs"]
-            FL_ENC["sip-encrypt-util<br/>(universal)"]
-            FL_EXC["sip-exception-handler<br/>(universal)"]
+            FL_ENC["sip-encrypt-util - (universal)"]
+            FL_EXC["sip-exception-handler - (universal)"]
         end
     end
 
@@ -2062,7 +2062,7 @@ graph TB
     style J25 fill:#51cf66,stroke:#2b8a3e,color:#fff
     style SB4 fill:#51cf66,stroke:#2b8a3e,color:#fff
     style VT_ALL fill:#51cf66,stroke:#2b8a3e,color:#fff
-```
+:::
 
 **Cambios de runtime detallados:**
 
@@ -2090,37 +2090,37 @@ graph TB
 
 ### 9.8 Distribucion de Features: Antes vs Despues
 
-```mermaid
+::: mermaid
 graph TB
     subgraph before ["ANTES: Concentracion en 2 mega-servicios"]
-        B_CMD["us-ux-cmd-toh<br/>22 endpoints<br/>16 controllers<br/>11 features (73%)"]
-        B_QRY["us-ux-qry-toh<br/>20 endpoints<br/>15 controllers<br/>8 features (53%)"]
-        B_REST["16 servicios restantes<br/>~78 endpoints<br/>4 features compartidas"]
+        B_CMD["us-ux-cmd-toh - 22 endpoints - 16 controllers - 11 features (73%)"]
+        B_QRY["us-ux-qry-toh - 20 endpoints - 15 controllers - 8 features (53%)"]
+        B_REST["16 servicios restantes - ~78 endpoints - 4 features compartidas"]
     end
 
     subgraph after ["DESPUES: 15 features en 14 MS especializados (v3.3)"]
         direction LR
         subgraph jn_a ["🟡 Journey (1 MS)"]
-            A_JN["jn-sip-toh-dispatcher<br/>WebFlux · Routing"]
+            A_JN["jn-sip-toh-dispatcher - WebFlux · Routing"]
         end
         subgraph prod_a ["🟠 Producto (3 MS)"]
-            A_P1["pd-sip-toh-home<br/>6 ep · 1 feature"]
-            A_P2["pd-sip-toh-eecc<br/>8 ep · 1 feature"]
-            A_P3["pd-sip-toh-campaigns<br/>5 ep · orquestador"]
+            A_P1["pd-sip-toh-home - 6 ep · 1 feature"]
+            A_P2["pd-sip-toh-eecc - 8 ep · 1 feature"]
+            A_P3["pd-sip-toh-campaigns - 5 ep · orquestador"]
         end
         subgraph neg_a ["🔵 Negocio (6 MS)"]
-            A_B1["bs-sip-toh-payments<br/>6 ep · 3 features"]
-            A_B2["bs-sip-toh-installments<br/>8 ep · 1 feature"]
-            A_B3["bs-sip-toh-activation<br/>4 ep · 1 feature"]
-            A_B4["bs-sip-toh-card-change-pin<br/>2 ep · 1 feature"]
-            A_B5["bs-sip-toh-card-config<br/>3 ep · 1 feature"]
-            A_B6["bs-sip-toh-card-cvv-data<br/>4 ep · 2 features"]
+            A_B1["bs-sip-toh-payments - 6 ep · 3 features"]
+            A_B2["bs-sip-toh-installments - 8 ep · 1 feature"]
+            A_B3["bs-sip-toh-activation - 4 ep · 1 feature"]
+            A_B4["bs-sip-toh-card-change-pin - 2 ep · 1 feature"]
+            A_B5["bs-sip-toh-card-config - 3 ep · 1 feature"]
+            A_B6["bs-sip-toh-card-cvv-data - 4 ep · 2 features"]
         end
         subgraph sub_a ["🟣 Sub-Producto (4 MS)"]
-            A_S1["product-sip-toh-cash-credit<br/>6 ep · 1 feature"]
-            A_S2["product-sip-toh-cash-advance<br/>3 ep · 1 feature"]
-            A_S3["product-sip-toh-defer<br/>5 ep · 1 feature"]
-            A_S4["product-sip-toh-credit-line<br/>3 ep · 1 feature"]
+            A_S1["product-sip-toh-cash-credit - 6 ep · 1 feature"]
+            A_S2["product-sip-toh-cash-advance - 3 ep · 1 feature"]
+            A_S3["product-sip-toh-defer - 5 ep · 1 feature"]
+            A_S4["product-sip-toh-credit-line - 3 ep · 1 feature"]
         end
     end
 
@@ -2143,7 +2143,7 @@ graph TB
     style A_S2 fill:#b197fc,stroke:#7950f2,color:#fff
     style A_S3 fill:#b197fc,stroke:#7950f2,color:#fff
     style A_S4 fill:#b197fc,stroke:#7950f2,color:#fff
-```
+:::
 
 **Metricas de distribucion:**
 
@@ -2180,19 +2180,19 @@ graph TB
 
 ### 9.11 Impacto en Rendimiento (Estimacion)
 
-```mermaid
+::: mermaid
 graph LR
     subgraph latency ["Latencia por Request Type"]
         direction TB
         subgraph before_l ["ANTES"]
-            B_R["Query simple<br/>(ej: GET config)<br/>~400-800ms"]
-            B_W["Command<br/>(ej: POST payment)<br/>~800-2000ms"]
-            B_E["EECC PDF<br/>~1000-3000ms"]
+            B_R["Query simple - (ej: GET config) - ~400-800ms"]
+            B_W["Command - (ej: POST payment) - ~800-2000ms"]
+            B_E["EECC PDF - ~1000-3000ms"]
         end
         subgraph after_l ["DESPUES"]
-            A_R["Query simple<br/>(cache hit)<br/>~50-100ms"]
-            A_W["Command<br/>(ej: POST payment)<br/>~200-500ms"]
-            A_E["EECC PDF<br/>~500-1500ms"]
+            A_R["Query simple - (cache hit) - ~50-100ms"]
+            A_W["Command - (ej: POST payment) - ~200-500ms"]
+            A_E["EECC PDF - ~500-1500ms"]
         end
     end
 
@@ -2206,7 +2206,7 @@ graph LR
     style A_R fill:#51cf66,stroke:#2b8a3e,color:#fff
     style A_W fill:#51cf66,stroke:#2b8a3e,color:#fff
     style A_E fill:#51cf66,stroke:#2b8a3e,color:#fff
-```
+:::
 
 **Factores de mejora de rendimiento:**
 
@@ -2221,9 +2221,9 @@ graph LR
 
 ### 9.12 Resumen Ejecutivo de la Transformacion
 
-```mermaid
+::: mermaid
 mindmap
-  root((Migracion<br/>AS-IS → TO-BE v3.3))
+  root((Migracion - AS-IS → TO-BE v3.3))
     Arquitectura
       4 capas → 4 capas nuevas (jn/pd/bs/product)
       18 MS → 14 MS
@@ -2253,7 +2253,7 @@ mindmap
     Nuevos MS
       jn-sip-toh-dispatcher (WebFlux)
       pd-sip-toh-campaigns (orquestador)
-```
+:::
 
 ---
 

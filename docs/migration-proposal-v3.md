@@ -55,7 +55,7 @@ Todos los microservicios siguen la convencion:
 
 Cada microservicio **integra directamente** con los endpoints del Core Bank que necesita segun su dominio. No existe un servicio intermediario ni orquestador central para core services. A medida que un MS requiere datos o ejecutar operaciones en el Core Bank, realiza la invocacion directamente al core service correspondiente.
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "Microservicios Tunki TOH (15 MS)"
         MS1["MS de Dominio A"]
@@ -74,7 +74,7 @@ graph LR
         CS8["us-component-cache"]
     end
 
-    MS1 -->|"HTTP directo<br/>segun necesidad"| CS1
+    MS1 -->|"HTTP directo - segun necesidad"| CS1
     MS1 -->|"HTTP directo"| CS2
     MS2 -->|"HTTP directo"| CS3
     MS2 -->|"HTTP directo"| CS4
@@ -83,7 +83,7 @@ graph LR
     style MS1 fill:#339af0,stroke:#1c7ed6,color:#fff
     style MS2 fill:#339af0,stroke:#1c7ed6,color:#fff
     style MS3 fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 **Regla:** Cada MS solo invoca los core services que pertenecen a su dominio. Si en el futuro necesita un core service adicional, se agrega la integracion en ese MS — no se crea un intermediario.
 
@@ -95,47 +95,47 @@ graph LR
 
 #### Request Flow — Routing del Dispatcher a los 15 MS
 
-```mermaid
+::: mermaid
 graph TB
-    APP["📱 App Movil / Web / Desktop"] --> APIGEE["🌐 Apigee<br/>Rate Limit · Auth · Routing"]
+    APP["📱 App Movil / Web / Desktop"] --> APIGEE["🌐 Apigee - Rate Limit · Auth · Routing"]
     APIGEE --> DISP
 
     subgraph journey ["🟡 CAPA JOURNEY (1 MS)"]
-        DISP["jn-sip-toh-dispatcher<br/><i>WebFlux · Channel-Aware</i>"]
+        DISP["jn-sip-toh-dispatcher - <i>WebFlux · Channel-Aware</i>"]
     end
 
     subgraph product ["🟠 CAPA DE PRODUCTO (8 MS)"]
         direction LR
         subgraph prod_core ["Producto"]
-            P1["home<br/><i>6 ep</i>"]
-            P2["eecc<br/><i>8 ep</i>"]
-            P3["campaigns<br/><i>5 ep</i>"]
-            P4["installments<br/><i>8 ep</i>"]
+            P1["home - <i>6 ep</i>"]
+            P2["eecc - <i>8 ep</i>"]
+            P3["campaigns - <i>5 ep</i>"]
+            P4["installments - <i>8 ep</i>"]
         end
         subgraph prod_sub ["Sub-Producto"]
-            P5["cash-credit<br/><i>6 ep</i>"]
-            P6["cash-advance<br/><i>3 ep</i>"]
-            P7["defer<br/><i>5 ep</i>"]
-            P8["credit-line<br/><i>3 ep</i>"]
+            P5["cash-credit - <i>6 ep</i>"]
+            P6["cash-advance - <i>3 ep</i>"]
+            P7["defer - <i>5 ep</i>"]
+            P8["credit-line - <i>3 ep</i>"]
         end
     end
 
     subgraph business ["🔵 CAPA DE NEGOCIO (6 MS)"]
         direction LR
-        B1["payments<br/><i>6 ep</i>"]
-        B2["product-requests<br/><i>5 ep · OTP</i>"]
-        B3["activation<br/><i>4 ep</i>"]
-        B4["card-change-pin<br/><i>2 ep</i>"]
-        B5["card-config<br/><i>3 ep</i>"]
-        B6["card-cvv-data<br/><i>4 ep</i>"]
+        B1["payments - <i>6 ep</i>"]
+        B2["product-requests - <i>5 ep · OTP</i>"]
+        B3["activation - <i>4 ep</i>"]
+        B4["card-change-pin - <i>2 ep</i>"]
+        B5["card-config - <i>3 ep</i>"]
+        B6["card-cvv-data - <i>4 ep</i>"]
     end
 
     DISP --> P1 & P2 & P3 & P4
-    DISP -->|"Simulations<br/>(directo, sin OTP)"| P5 & P6 & P7 & P8
+    DISP -->|"Simulations - (directo, sin OTP)"| P5 & P6 & P7 & P8
     DISP --> B1 & B2 & B3 & B4 & B5 & B6
 
-    P3 -.->|"Navegacion<br/>(gateway READ)"| P5 & P6 & P7 & P8
-    B2 ==>|"Ejecutar post-OTP<br/>(interno WRITE)"| P5 & P6 & P7 & P8
+    P3 -.->|"Navegacion - (gateway READ)"| P5 & P6 & P7 & P8
+    B2 ==>|"Ejecutar post-OTP - (interno WRITE)"| P5 & P6 & P7 & P8
 
     style DISP fill:#fcc419,stroke:#f59f00,color:#000
     style P1 fill:#ff922b,stroke:#e8590c,color:#fff
@@ -152,7 +152,7 @@ graph TB
     style B4 fill:#339af0,stroke:#1c7ed6,color:#fff
     style B5 fill:#339af0,stroke:#1c7ed6,color:#fff
     style B6 fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 > **Leyenda:** 🟠 naranja claro = Producto, 🟠 naranja oscuro = Sub-Producto (mismo prefijo `pd`), 🔵 azul = Negocio
 > **Nota:** Todos los labels usan nombre corto. Nombre completo: `pd-sip-toh-{nombre}` (Producto) / `bs-sip-toh-{nombre}` (Negocio).
@@ -161,17 +161,17 @@ graph TB
 
 #### Data Dependencies — Infraestructura compartida
 
-```mermaid
+::: mermaid
 graph LR
     subgraph capas ["15 Microservicios"]
         PD["🟠 8 Producto"]
         BS["🔵 6 Negocio"]
     end
 
-    MONGO[("🍃 MongoDB 7.x<br/>14 databases")]
-    REDIS[("🔴 Redis Cluster<br/>Cache L2 + Locks")]
-    PUBSUB["☁️ GCP Pub/Sub<br/>Domain Events"]
-    CS["🏛️ Core Services<br/>8 servicios (customer, account,<br/>operation, user, worker,<br/>commerce, notification, cache)"]
+    MONGO[("🍃 MongoDB 7.x - 14 databases")]
+    REDIS[("🔴 Redis Cluster - Cache L2 + Locks")]
+    PUBSUB["☁️ GCP Pub/Sub - Domain Events"]
+    CS["🏛️ Core Services - 8 servicios (customer, account, - operation, user, worker, - commerce, notification, cache)"]
 
     PD -->|"DB propia por MS"| MONGO
     BS -->|"DB propia por MS"| MONGO
@@ -180,7 +180,7 @@ graph LR
     BS -->|"Locks + Cache"| REDIS
 
     BS -->|"Outbox (payments)"| PUBSUB
-    PD -->|"Outbox (cash-credit,<br/>cash-advance)"| PUBSUB
+    PD -->|"Outbox (cash-credit, - cash-advance)"| PUBSUB
 
     PD --> CS
     BS --> CS
@@ -189,7 +189,7 @@ graph LR
     style REDIS fill:#ff6b6b,stroke:#e03131,color:#fff
     style PD fill:#ff922b,stroke:#e8590c,color:#fff
     style BS fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 > **Nota:** `jn-sip-toh-dispatcher` no tiene DB ni conecta a Core Services — solo enruta.
 
@@ -275,18 +275,18 @@ POST /jn-sip-toh-dispatcher/v1/route
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 graph TB
     subgraph user ["👤 Usuario"]
         APP["📱 App SIP"]
     end
 
     subgraph gateway ["🌐 API Gateway"]
-        APIGEE["Apigee<br/>Rate Limit · Auth"]
+        APIGEE["Apigee - Rate Limit · Auth"]
     end
 
     subgraph dispatcher ["🟡 jn-sip-toh-dispatcher"]
-        ROUTER["WebFlux Router<br/><i>Non-blocking routing<br/>por journey del usuario</i>"]
+        ROUTER["WebFlux Router - <i>Non-blocking routing - por journey del usuario</i>"]
     end
 
     subgraph targets ["Microservicios destino"]
@@ -310,7 +310,7 @@ graph TB
 
     style dispatcher fill:#fffde7,stroke:#fcc419
     style ROUTER fill:#fcc419,stroke:#f59f00,color:#000
-```
+:::
 
 **Stack especifico:** Spring Boot 4.0 + WebFlux (NO MVC). Todos los demas MS usan Virtual Threads + MVC.
 
@@ -344,7 +344,7 @@ GET  /pd-sip-toh-home/v1/transactions/{id}/details
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 graph TB
     subgraph user ["👤 Usuario abre la App"]
         APP["📱 App SIP"]
@@ -360,20 +360,20 @@ graph TB
     end
 
     subgraph cache ["Cache"]
-        L1["☕ Caffeine L1<br/>Catalog: 10min<br/>Transactions: 2min"]
-        L2["🔴 Redis L2<br/>Catalog: 60min<br/>Banks: 24h"]
+        L1["☕ Caffeine L1 - Catalog: 10min - Transactions: 2min"]
+        L2["🔴 Redis L2 - Catalog: 60min - Banks: 24h"]
     end
 
     subgraph core ["Core Services"]
-        CS1["us-core-customer<br/><i>Datos del cliente,<br/>calificacion</i>"]
-        CS2["us-component-cache<br/><i>Cache de productos,<br/>catalogo</i>"]
+        CS1["us-core-customer - <i>Datos del cliente, - calificacion</i>"]
+        CS2["us-component-cache - <i>Cache de productos, - catalogo</i>"]
     end
 
     subgraph downstream ["Navegacion del usuario"]
-        NAV1["→ 🔵 bs-sip-toh-payments<br/><i>Tap 'Pagar Tarjeta'</i>"]
-        NAV2["→ 🟠 pd-sip-toh-installments<br/><i>Tap 'Pase a Cuotas'</i>"]
-        NAV3["→ 🟠 pd-sip-toh-campaigns<br/><i>Tap en banner campana</i>"]
-        NAV4["→ 🟠 pd-sip-toh-eecc<br/><i>Tap 'Estado de Cuenta'</i>"]
+        NAV1["→ 🔵 bs-sip-toh-payments - <i>Tap 'Pagar Tarjeta'</i>"]
+        NAV2["→ 🟠 pd-sip-toh-installments - <i>Tap 'Pase a Cuotas'</i>"]
+        NAV3["→ 🟠 pd-sip-toh-campaigns - <i>Tap en banner campana</i>"]
+        NAV4["→ 🟠 pd-sip-toh-eecc - <i>Tap 'Estado de Cuenta'</i>"]
     end
 
     APP --> EP1 & EP2
@@ -385,13 +385,13 @@ graph TB
 
     EP1 -.->|"El usuario navega a"| NAV1 & NAV2 & NAV3 & NAV4
 
-    MONGO[("🍃 sip_home<br/>products_cache<br/>banks_cache")]
+    MONGO[("🍃 sip_home - products_cache - banks_cache")]
     EP1 & EP2 --> MONGO
 
     style ms fill:#fff3e0,stroke:#ff922b
     style EP1 fill:#ff922b,stroke:#e8590c,color:#fff
     style EP2 fill:#ff922b,stroke:#e8590c,color:#fff
-```
+:::
 
 **Flujo del usuario:**
 1. El usuario abre la app → se llama `GET /catalog` (saldo, deuda, datos producto) + `GET /transactions` (ultimos movimientos)
@@ -425,7 +425,7 @@ POST /pd-sip-toh-eecc/v1/savings/movements
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -469,7 +469,7 @@ sequenceDiagram
     App->>EECC: POST /pd-sip-toh-eecc/v1/savings/balance
     EECC->>CoreAcc: GET savings balance
     EECC-->>App: Balance AhorroH
-```
+:::
 
 ---
 
@@ -495,7 +495,7 @@ GET  /pd-sip-toh-campaigns/v1/eligibility
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -525,27 +525,27 @@ sequenceDiagram
     Note over App,SubProd: 4. App navega al sub-producto
     App->>SubProd: POST /pd-sip-toh-cash-credit/v1/simulations
     SubProd-->>App: Simulacion especifica del sub-producto
-```
+:::
 
-```mermaid
+::: mermaid
 graph TB
     subgraph trigger ["Vista de Producto"]
-        HOME["🟠 pd-sip-toh-home<br/><i>Home con banners</i>"]
+        HOME["🟠 pd-sip-toh-home - <i>Home con banners</i>"]
     end
 
     subgraph campaigns ["🟠 pd-sip-toh-campaigns"]
-        LIST["GET /campaigns<br/><i>Listar campanas activas</i>"]
-        AMOUNTS["GET /campaigns/amounts<br/><i>Montos pre-calculados</i>"]
-        DETAIL["GET /campaigns/{code}<br/><i>Detalle de campana</i>"]
-        INFO["GET /campaigns/{code}/details<br/><i>Info para sub-producto</i>"]
-        ELIG["GET /eligibility<br/><i>Elegibilidad general</i>"]
+        LIST["GET /campaigns - <i>Listar campanas activas</i>"]
+        AMOUNTS["GET /campaigns/amounts - <i>Montos pre-calculados</i>"]
+        DETAIL["GET /campaigns/{code} - <i>Detalle de campana</i>"]
+        INFO["GET /campaigns/{code}/details - <i>Info para sub-producto</i>"]
+        ELIG["GET /eligibility - <i>Elegibilidad general</i>"]
     end
 
     subgraph subproducts ["🟠 Sub-Productos (destino, prefijo pd)"]
-        CC["pd-sip-toh-cash-credit<br/><i>Credito Efectivo</i>"]
-        CA["pd-sip-toh-cash-advance<br/><i>Avance Efectivo</i>"]
-        DF["pd-sip-toh-defer<br/><i>Aplazaloh</i>"]
-        CL["pd-sip-toh-credit-line<br/><i>Incremento Linea</i>"]
+        CC["pd-sip-toh-cash-credit - <i>Credito Efectivo</i>"]
+        CA["pd-sip-toh-cash-advance - <i>Avance Efectivo</i>"]
+        DF["pd-sip-toh-defer - <i>Aplazaloh</i>"]
+        CL["pd-sip-toh-credit-line - <i>Incremento Linea</i>"]
     end
 
     HOME -->|"Tap banner"| LIST
@@ -561,7 +561,7 @@ graph TB
     style CA fill:#b197fc,stroke:#7950f2,color:#fff
     style DF fill:#b197fc,stroke:#7950f2,color:#fff
     style CL fill:#b197fc,stroke:#7950f2,color:#fff
-```
+:::
 
 **Flujo:**
 1. App abre home → obtiene catalogo de `pd-sip-toh-home`
@@ -602,7 +602,7 @@ GET  /pd-sip-toh-installments/v1/payment-details
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -634,12 +634,12 @@ sequenceDiagram
     Install-->>App: Planes simulados
 
     Note over App,Install: 5. Confirma plan (idempotent)
-    App->>Install: POST /pd-sip-toh-installments/v1/plans<br/>X-Idempotency-Key: idem-xyz
+    App->>Install: POST /pd-sip-toh-installments/v1/plans - X-Idempotency-Key: idem-xyz
     Install->>CoreOps: CREATE installment plan
     CoreOps-->>Install: Plan created
     Install->>Mongo: INSERT installment_plan + idempotency
     Install-->>App: 200 OK — Plan de cuotas creado
-```
+:::
 
 ---
 
@@ -673,7 +673,7 @@ POST /pd-sip-toh-cash-credit/v1/sending-info
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -704,7 +704,7 @@ sequenceDiagram
     CC-->>App: Cuota mensual: S/450, Total: S/5,400
 
     Note over App,CC: 4. Confirma solicitud (idempotent)
-    App->>CC: POST /pd-sip-toh-cash-credit/v1/requests<br/>X-Idempotency-Key: idem-cc-789
+    App->>CC: POST /pd-sip-toh-cash-credit/v1/requests - X-Idempotency-Key: idem-cc-789
     CC->>CoreOps: CREATE credit disbursement
     CoreOps-->>CC: Disbursement initiated
 
@@ -713,7 +713,7 @@ sequenceDiagram
     CC-->>App: 200 OK — Credito aprobado, desembolso en proceso
 
     Mongo-->>PubSub: "CreditDisbursed" event (Change Stream)
-```
+:::
 
 ---
 
@@ -737,28 +737,28 @@ GET  /pd-sip-toh-cash-advance/v1/options
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 graph TB
     subgraph trigger ["Trigger"]
-        CAMP["🟠 pd-sip-toh-campaigns<br/>Banner: 'Maxicash disponible'"]
+        CAMP["🟠 pd-sip-toh-campaigns - Banner: 'Maxicash disponible'"]
     end
 
     subgraph ms ["🟠 pd-sip-toh-cash-advance"]
-        OPTS["GET /options<br/><i>Montos y plazos</i>"]
-        SIM["POST /simulations<br/><i>Calcular cuota</i>"]
-        REQ["POST /requests<br/><i>Solicitar avance<br/>(idempotent)</i>"]
+        OPTS["GET /options - <i>Montos y plazos</i>"]
+        SIM["POST /simulations - <i>Calcular cuota</i>"]
+        REQ["POST /requests - <i>Solicitar avance - (idempotent)</i>"]
     end
 
     subgraph core ["Core Services"]
-        CS_ACC["us-core-account<br/><i>Linea disponible,<br/>elegibilidad</i>"]
-        CS_OPS["us-core-operation<br/><i>Crear desembolso,<br/>simular cuotas</i>"]
-        CS_NOTIF["us-component-notification<br/><i>Confirmar operacion</i>"]
+        CS_ACC["us-core-account - <i>Linea disponible, - elegibilidad</i>"]
+        CS_OPS["us-core-operation - <i>Crear desembolso, - simular cuotas</i>"]
+        CS_NOTIF["us-component-notification - <i>Confirmar operacion</i>"]
     end
 
     subgraph infra_ms ["Infraestructura"]
-        MONGO[("🍃 sip_cash_advance<br/>advance_transactions<br/>idempotency_keys<br/>outbox_events")]
-        REDIS[("🔴 Redis<br/>Distributed Lock")]
-        PUBSUB["☁️ Pub/Sub<br/>CashAdvanceCompleted"]
+        MONGO[("🍃 sip_cash_advance - advance_transactions - idempotency_keys - outbox_events")]
+        REDIS[("🔴 Redis - Distributed Lock")]
+        PUBSUB["☁️ Pub/Sub - CashAdvanceCompleted"]
     end
 
     CAMP -->|"Tap banner"| OPTS
@@ -771,7 +771,7 @@ graph TB
     style ms fill:#fff3e0,stroke:#ff922b
     style REQ fill:#e8590c,stroke:#c92a2a,color:#fff
     style SIM fill:#e8590c,stroke:#c92a2a,color:#fff
-```
+:::
 
 **Flujo:** Banner via campaigns → ver opciones → simular → solicitar (idempotent). Dinero deposita en la misma cuenta.
 
@@ -799,7 +799,7 @@ GET  /pd-sip-toh-defer/v1/eligible-transactions/{id}
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -825,11 +825,11 @@ sequenceDiagram
     Defer->>CoreOps: Simular reprogramacion
     Defer-->>App: Nueva cuota: S/180/mes x 12 meses
 
-    App->>Defer: POST /pd-sip-toh-defer/v1/reschedules<br/>X-Idempotency-Key: idem-def-456
+    App->>Defer: POST /pd-sip-toh-defer/v1/reschedules - X-Idempotency-Key: idem-def-456
     Defer->>CoreOps: CREATE reschedule
     Defer->>Mongo: INSERT defer_transaction + idempotency
     Defer-->>App: 200 OK — Deuda aplazada
-```
+:::
 
 ---
 
@@ -853,7 +853,7 @@ GET  /pd-sip-toh-credit-line/v1/eligibility
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -876,11 +876,11 @@ sequenceDiagram
     CL->>CoreOps: Simular incremento
     CL-->>App: Nueva linea: S/10,000
 
-    App->>CL: POST /pd-sip-toh-credit-line/v1/requests<br/>X-Idempotency-Key: idem-cl-789
+    App->>CL: POST /pd-sip-toh-credit-line/v1/requests - X-Idempotency-Key: idem-cl-789
     CL->>CoreOps: CREATE credit line increment
     CL->>Mongo: INSERT credit_line_request + idempotency
     CL-->>App: 200 OK — Linea incrementada
-```
+:::
 
 ---
 
@@ -912,7 +912,7 @@ POST /bs-sip-toh-payments/v1/validations/next-step
 
 #### Diagrama de flujo en el ecosistema — Happy Path completo
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -947,7 +947,7 @@ sequenceDiagram
     CoreUser-->>App: OTP enviado SMS
 
     Note over App,Pay: 5. Ejecutar pago (idempotent)
-    App->>Pay: POST /bs-sip-toh-payments/v1/debit-card<br/>X-Idempotency-Key: idem-abc-123
+    App->>Pay: POST /bs-sip-toh-payments/v1/debit-card - X-Idempotency-Key: idem-abc-123
 
     Pay->>Mongo: Check idempotency_keys("idem-abc-123")
     Mongo-->>Pay: Not found (new request)
@@ -974,7 +974,7 @@ sequenceDiagram
     Mongo-->>PubSub: "PaymentCompleted" event
 
     Pay->>CoreOps: POST send notification (via us-component-notification)
-```
+:::
 
 ---
 
@@ -1010,7 +1010,7 @@ POST /bs-sip-toh-product-requests/v1/otp
 
 #### Diagrama de flujo — Solicitud de Credito Efectivo (ejemplo)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -1042,7 +1042,7 @@ sequenceDiagram
     CoreUser-->>App: OTP enviado por SMS
 
     Note over App,PREQ: 5. Ejecutar con OTP (idempotent)
-    App->>PREQ: POST /bs-sip-toh-product-requests/v1/requests/execute<br/>X-Idempotency-Key: idem-pr-789
+    App->>PREQ: POST /bs-sip-toh-product-requests/v1/requests/execute - X-Idempotency-Key: idem-pr-789
     PREQ->>Mongo: Check idempotency_keys
     PREQ->>Redis: SETNX lock:product-request:user-456:cash-credit (30s)
     PREQ->>CoreUser: Validate OTP
@@ -1057,18 +1057,18 @@ sequenceDiagram
     PREQ->>Mongo: INSERT product_request_transaction + idempotency
     PREQ->>Redis: DEL lock
     PREQ-->>App: 200 OK — Credito aprobado, desembolso en proceso
-```
+:::
 
 #### Relacion con pd-sip-toh-campaigns
 
-```mermaid
+::: mermaid
 graph LR
     subgraph read ["🟠 Lectura (Producto)"]
-        CAMP["pd-sip-toh-campaigns<br/><i>Listar campanas<br/>Elegibilidad general<br/>Version gating</i>"]
+        CAMP["pd-sip-toh-campaigns - <i>Listar campanas - Elegibilidad general - Version gating</i>"]
     end
 
     subgraph write ["🔵 Ejecucion (Negocio)"]
-        PREQ["bs-sip-toh-product-requests<br/><i>OTP validate<br/>Idempotency + Lock<br/>Orquestar ejecucion</i>"]
+        PREQ["bs-sip-toh-product-requests - <i>OTP validate - Idempotency + Lock - Orquestar ejecucion</i>"]
     end
 
     subgraph products ["🟠 Sub-Productos"]
@@ -1078,12 +1078,12 @@ graph LR
         CL["pd-sip-toh-credit-line"]
     end
 
-    CAMP -.->|"Info de campana<br/>(READ)"| products
-    PREQ -->|"Ejecutar post-OTP<br/>(WRITE)"| products
+    CAMP -.->|"Info de campana - (READ)"| products
+    PREQ -->|"Ejecutar post-OTP - (WRITE)"| products
 
     style CAMP fill:#ff922b,stroke:#e8590c,color:#fff
     style PREQ fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 **Stack:** Spring Boot 4.0 + MVC + Virtual Threads (NO WebFlux).
 
@@ -1109,23 +1109,23 @@ GET  /bs-sip-toh-activation/v1/cards/review
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 graph TB
     subgraph user ["👤 Usuario recibe tarjeta fisica"]
         APP["📱 App SIP"]
     end
 
     subgraph ms ["🔵 bs-sip-toh-activation"]
-        REVIEW["GET /cards/review<br/><i>Ver tarjetas pendientes<br/>de activacion</i>"]
-        ACTIVATE["POST /activate<br/><i>Activar tarjeta fisica<br/>(irreversible)</i>"]
-        BLOCK["POST /block<br/><i>Bloquear tarjeta<br/>(reportar robo/perdida)</i>"]
-        OPS["POST /operations<br/><i>Operacion generica<br/>sobre tarjeta</i>"]
+        REVIEW["GET /cards/review - <i>Ver tarjetas pendientes - de activacion</i>"]
+        ACTIVATE["POST /activate - <i>Activar tarjeta fisica - (irreversible)</i>"]
+        BLOCK["POST /block - <i>Bloquear tarjeta - (reportar robo/perdida)</i>"]
+        OPS["POST /operations - <i>Operacion generica - sobre tarjeta</i>"]
     end
 
     subgraph core ["Core Services"]
-        CS_CUST["us-core-customer<br/><i>Validar elegibilidad<br/>del cliente</i>"]
-        CS_ACC["us-core-account<br/><i>Cambiar estado<br/>de la tarjeta</i>"]
-        CS_NOTIF["us-component-notification<br/><i>Enviar confirmacion<br/>de activacion/bloqueo</i>"]
+        CS_CUST["us-core-customer - <i>Validar elegibilidad - del cliente</i>"]
+        CS_ACC["us-core-account - <i>Cambiar estado - de la tarjeta</i>"]
+        CS_NOTIF["us-component-notification - <i>Enviar confirmacion - de activacion/bloqueo</i>"]
     end
 
     APP -->|"1. Ver tarjetas"| REVIEW
@@ -1143,13 +1143,13 @@ graph TB
     BLOCK --> CS_NOTIF
     BLOCK -->|"Tarjeta bloqueada"| APP
 
-    MONGO[("🍃 sip_activation<br/>activation_operations_log")]
+    MONGO[("🍃 sip_activation - activation_operations_log")]
     ACTIVATE & BLOCK --> MONGO
 
     style ms fill:#d0ebff,stroke:#339af0
     style ACTIVATE fill:#339af0,stroke:#1c7ed6,color:#fff
     style BLOCK fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 ---
 
@@ -1171,7 +1171,7 @@ POST /bs-sip-toh-card-change-pin/v1/validations
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -1198,11 +1198,11 @@ sequenceDiagram
     Pin->>CoreUser: Generate OTP (directo)
     CoreUser-->>App: OTP enviado
 
-    App->>Pin: POST /bs-sip-toh-card-change-pin/v1/changes<br/>+ codigo OTP + nuevo PIN (RSA+AES encrypted)
+    App->>Pin: POST /bs-sip-toh-card-change-pin/v1/changes - + codigo OTP + nuevo PIN (RSA+AES encrypted)
     Pin->>CoreUser: Validate OTP (directo)
     CoreUser-->>Pin: OTP valido
 
-    Note over Pin: Descifrar nuevo PIN<br/>Re-encriptar para core
+    Note over Pin: Descifrar nuevo PIN - Re-encriptar para core
 
     Pin->>CoreUser: POST change PIN (encrypted)
     CoreUser-->>Pin: PIN changed OK
@@ -1210,7 +1210,7 @@ sequenceDiagram
     Pin->>Mongo: INSERT pin_change_log
     Pin->>Mongo: INCREMENT pin_attempts (TTL 24h)
     Pin-->>App: 200 OK — PIN cambiado exitosamente
-```
+:::
 
 ---
 
@@ -1233,21 +1233,21 @@ GET  /bs-sip-toh-card-config/v1/permissions/check
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 graph TB
     subgraph user ["👤 Usuario en configuracion de tarjeta"]
         APP["📱 App SIP"]
     end
 
     subgraph ms ["🔵 bs-sip-toh-card-config"]
-        GET_PERMS["GET /permissions<br/><i>Consultar permisos actuales</i>"]
-        POST_PERMS["POST /permissions<br/><i>Actualizar permisos</i>"]
-        CHECK["GET /permissions/check<br/><i>Verificar config aplicada</i>"]
+        GET_PERMS["GET /permissions - <i>Consultar permisos actuales</i>"]
+        POST_PERMS["POST /permissions - <i>Actualizar permisos</i>"]
+        CHECK["GET /permissions/check - <i>Verificar config aplicada</i>"]
     end
 
     subgraph core ["Core Services"]
-        CS_CUST["us-core-customer<br/><i>Obtener datos tarjeta<br/>para mostrar opciones</i>"]
-        CS_CACHE["us-component-cache<br/><i>Config actual del producto</i>"]
+        CS_CUST["us-core-customer - <i>Obtener datos tarjeta - para mostrar opciones</i>"]
+        CS_CACHE["us-component-cache - <i>Config actual del producto</i>"]
     end
 
     APP -->|"1. Entra a Config"| GET_PERMS
@@ -1261,13 +1261,13 @@ graph TB
     APP -->|"3. Verifica"| CHECK
     CHECK -->|"Confirma"| CS_CACHE
 
-    MONGO[("🍃 sip_card_config<br/>config_change_log")]
+    MONGO[("🍃 sip_card_config - config_change_log")]
     POST_PERMS --> MONGO
 
     style ms fill:#d0ebff,stroke:#339af0
     style GET_PERMS fill:#339af0,stroke:#1c7ed6,color:#fff
     style POST_PERMS fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 **Flujo:** Consultar permisos → usuario activa/desactiva toggle → aplicar cambio → verificar. Sin OTP, sin encryption, sin locks.
 
@@ -1293,7 +1293,7 @@ GET  /bs-sip-toh-card-cvv-data/v1/customers/validation
 
 #### Diagrama de flujo en el ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -1315,20 +1315,20 @@ sequenceDiagram
     CVV->>CoreUser: Generate OTP (directo)
     CoreUser-->>App: OTP enviado por SMS
 
-    App->>CVV: POST /bs-sip-toh-card-cvv-data/v1/cards/data<br/>+ codigo OTP
+    App->>CVV: POST /bs-sip-toh-card-cvv-data/v1/cards/data - + codigo OTP
     CVV->>CoreUser: Validate OTP (directo)
     CoreUser-->>CVV: OTP valido
 
     CVV->>CoreAcc: GET card data (encrypted)
     CoreAcc-->>CVV: Datos encriptados del core
 
-    Note over CVV: Descifrar datos del core<br/>Re-encriptar con RSA+AES<br/>para el cliente
+    Note over CVV: Descifrar datos del core - Re-encriptar con RSA+AES - para el cliente
 
     CVV->>Mongo: Log audit trail (sip_card_cvv)
     CVV-->>App: Datos tarjeta encriptados RSA+AES
 
-    Note over App: App descifra y muestra<br/>Numero, CVV, Fecha<br/>Datos NO cacheados en ningun nivel
-```
+    Note over App: App descifra y muestra - Numero, CVV, Fecha - Datos NO cacheados en ningun nivel
+:::
 
 ---
 
@@ -1338,7 +1338,7 @@ Cada MS invoca directamente los core services que necesita segun su dominio:
 
 #### Capa Producto (8 MS) → Core Services
 
-```mermaid
+::: mermaid
 graph LR
     subgraph producto ["🟠 Producto"]
         P1["home"]
@@ -1378,11 +1378,11 @@ graph LR
     style P6 fill:#e8590c,stroke:#c92a2a,color:#fff
     style P7 fill:#e8590c,stroke:#c92a2a,color:#fff
     style P8 fill:#e8590c,stroke:#c92a2a,color:#fff
-```
+:::
 
 #### Capa Negocio (6 MS) → Core Services
 
-```mermaid
+::: mermaid
 graph LR
     subgraph negocio ["🔵 Negocio"]
         B1["payments"]
@@ -1415,7 +1415,7 @@ graph LR
     style B4 fill:#339af0,stroke:#1c7ed6,color:#fff
     style B5 fill:#339af0,stroke:#1c7ed6,color:#fff
     style B6 fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 > **Nota:** Labels usan nombre corto. Nombre completo: `pd-sip-toh-{nombre}` / `bs-sip-toh-{nombre}`.
 
@@ -1455,7 +1455,7 @@ graph LR
 
 ## 9. TIMEOUTS PER-ENDPOINT
 
-```mermaid
+::: mermaid
 graph TD
     subgraph "Tier 1: ≤3s — Cache-backed"
         T1A["GET /pd-sip-toh-home/v1/catalog"]
@@ -1494,13 +1494,13 @@ graph TD
     style T3B fill:#d0ebff,stroke:#1c7ed6
     style T4A fill:#fff3bf,stroke:#f59f00
     style T4D fill:#fff3bf,stroke:#f59f00
-```
+:::
 
 ---
 
 ## 10. TIMELINE
 
-```mermaid
+::: mermaid
 gantt
     title Migracion v3.4 (~38 semanas)
     dateFormat YYYY-MM-DD
@@ -1538,7 +1538,7 @@ gantt
     section Phase 4 — Multi-Canal + Cleanup (2 sem)
     Validacion multi-canal (headers/routing)  :mc1, after c3, 7d
     Decommission legacy repos                 :cl, after mc1, 7d
-```
+:::
 
 ---
 
@@ -1561,7 +1561,7 @@ Todos los canales (mobile, web, desktop) usan el **mismo set de endpoints**. La 
 
 ### 11.2 Estrategia de Routing por Canal
 
-```mermaid
+::: mermaid
 graph LR
     subgraph clients ["Canales"]
         MOB["📱 Mobile"]
@@ -1570,17 +1570,17 @@ graph LR
     end
 
     subgraph gateway ["API Gateway"]
-        APIGEE["Apigee<br/><i>Inyecta X-Channel<br/>segun origen</i>"]
+        APIGEE["Apigee - <i>Inyecta X-Channel - segun origen</i>"]
     end
 
     subgraph journey ["Dispatcher"]
-        DISP["jn-sip-toh-dispatcher<br/><i>Lee X-Platform, X-App-Version<br/>Adapta timeouts/routing</i>"]
+        DISP["jn-sip-toh-dispatcher - <i>Lee X-Platform, X-App-Version - Adapta timeouts/routing</i>"]
     end
 
     subgraph ms ["Microservicios"]
-        MS1["pd-sip-toh-campaigns<br/><i>X-App-Version → version gating</i>"]
-        MS2["bs-sip-toh-product-requests<br/><i>X-Platform → flujo OTP</i>"]
-        MS3["pd-sip-toh-home<br/><i>X-Platform → feature set</i>"]
+        MS1["pd-sip-toh-campaigns - <i>X-App-Version → version gating</i>"]
+        MS2["bs-sip-toh-product-requests - <i>X-Platform → flujo OTP</i>"]
+        MS3["pd-sip-toh-home - <i>X-Platform → feature set</i>"]
     end
 
     MOB & WEB & DESK -->|"Headers"| APIGEE
@@ -1588,7 +1588,7 @@ graph LR
     DISP --> MS1 & MS2 & MS3
 
     style DISP fill:#fcc419,stroke:#f59f00,color:#000
-```
+:::
 
 ### 11.3 Reglas de Propagacion
 

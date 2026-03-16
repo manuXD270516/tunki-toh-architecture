@@ -154,7 +154,7 @@ pe.indigital.tunki.ux.us_ux_operations_toh/
 
 ## 4. Diagrama de Flujo en el Ecosistema
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as App Movil
@@ -212,7 +212,7 @@ sequenceDiagram
 
     UxOps-->>Apigee: PinChangeResponse
     Apigee-->>App: Resultado final
-```
+:::
 
 ---
 

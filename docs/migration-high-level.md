@@ -30,53 +30,53 @@ El ecosistema Tunki TOH gestiona el ciclo de vida completo de la Tarjeta OH (tar
 
 ### 1.2 Diagrama AS-IS — Arquitectura Actual
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "Cliente"
         APP[("App Móvil / Web")]
     end
 
     subgraph "API Gateway"
-        APIGEE["Apigee<br/>Routing + Auth"]
+        APIGEE["Apigee - Routing + Auth"]
     end
 
     subgraph "Capa UX - BFF (8 servicios)"
-        UX_CMD["ux-cmd-toh-apigee<br/><i>Pagos, OTP, Config</i>"]
-        UX_QRY["ux-qry-toh-apigee<br/><i>Campañas, Cliente, Movimientos</i>"]
-        UX_EECC["ux-qry-toh-eecc<br/><i>Estados de Cuenta</i>"]
-        UX_TOH["ux-toh<br/><i>Productos (MySQL+Redis)</i>"]
-        UX_AH["ux-ahorroh<br/><i>Cuenta AhorroH</i>"]
-        UX_PAY["ux-payment-toh<br/><i>Pagos OhPay/Ahorramas</i>"]
-        UX_DET["ux-details-toh<br/><i>Datos de Tarjeta</i>"]
-        UX_OPS["ux-operations-toh<br/><i>Cambio de PIN</i>"]
+        UX_CMD["ux-cmd-toh-apigee - <i>Pagos, OTP, Config</i>"]
+        UX_QRY["ux-qry-toh-apigee - <i>Campañas, Cliente, Movimientos</i>"]
+        UX_EECC["ux-qry-toh-eecc - <i>Estados de Cuenta</i>"]
+        UX_TOH["ux-toh - <i>Productos (MySQL+Redis)</i>"]
+        UX_AH["ux-ahorroh - <i>Cuenta AhorroH</i>"]
+        UX_PAY["ux-payment-toh - <i>Pagos OhPay/Ahorramas</i>"]
+        UX_DET["ux-details-toh - <i>Datos de Tarjeta</i>"]
+        UX_OPS["ux-operations-toh - <i>Cambio de PIN</i>"]
     end
 
     subgraph "Capa Gateway (6 servicios)"
-        GW_CMD["gw-cmd-toh<br/><i>162 Java files</i>"]
-        GW_QRY["gw-qry-toh<br/><i>155 Java files</i>"]
-        GW_EECC["gw-qry-eecc<br/><i>67 Java files</i>"]
-        GW_PROD["gw-qproducts<br/><i>32 Java files</i>"]
-        GW_AH["gw-qry-ahorroh<br/><i>38 Java files</i>"]
-        GW_AUTH["gw-auth-foh<br/><i>Tokens + OTP</i>"]
+        GW_CMD["gw-cmd-toh - <i>162 Java files</i>"]
+        GW_QRY["gw-qry-toh - <i>155 Java files</i>"]
+        GW_EECC["gw-qry-eecc - <i>67 Java files</i>"]
+        GW_PROD["gw-qproducts - <i>32 Java files</i>"]
+        GW_AH["gw-qry-ahorroh - <i>38 Java files</i>"]
+        GW_AUTH["gw-auth-foh - <i>Tokens + OTP</i>"]
     end
 
     subgraph "Capa Domain (3 servicios)"
-        DOM_PAY["domain-payment<br/><i>Pagos</i>"]
-        DOM_DET["domain-details<br/><i>Datos Tarjeta</i>"]
-        DOM_OPS["domain-operations<br/><i>PIN</i>"]
+        DOM_PAY["domain-payment - <i>Pagos</i>"]
+        DOM_DET["domain-details - <i>Datos Tarjeta</i>"]
+        DOM_OPS["domain-operations - <i>PIN</i>"]
     end
 
     subgraph "Legacy"
-        EXT_FOH["ext-foh<br/><i>Java 8 / SB 2.3</i><br/><i>11+ integraciones</i>"]
+        EXT_FOH["ext-foh - <i>Java 8 / SB 2.3</i> - <i>11+ integraciones</i>"]
     end
 
     subgraph "Infraestructura"
-        REDIS[("Redis<br/>Single Instances")]
-        MYSQL[("MySQL<br/>Pool: max 10")]
+        REDIS[("Redis - Single Instances")]
+        MYSQL[("MySQL - Pool: max 10")]
         PUBSUB["GCP PubSub"]
     end
 
-    FOH[("FOH Core Bank<br/>(Externo)")]
+    FOH[("FOH Core Bank - (Externo)")]
 
     APP --> APIGEE
     APIGEE --> UX_CMD & UX_QRY & UX_EECC & UX_TOH & UX_AH & UX_PAY & UX_DET & UX_OPS
@@ -118,37 +118,37 @@ graph TB
     style REDIS fill:#e8e8e8,stroke:#868e96
     style MYSQL fill:#e8e8e8,stroke:#868e96
     style FOH fill:#748ffc,stroke:#4c6ef5,color:#fff
-```
+:::
 
 ### 1.3 Problemas Identificados con Evidencia del Código
 
-```mermaid
+::: mermaid
 mindmap
-  root((Problemas<br/>Identificados))
+  root((Problemas - Identificados))
     Duplicación de Lógica
-      ux-cmd-toh Y ux-payment-toh<br/>ambos implementan<br/>pagos OhPay/Ahorramas
-      Mismos DTOs replicados<br/>en capas UX, GW y Domain
-      3 capas para un<br/>solo request HTTP
+      ux-cmd-toh Y ux-payment-toh - ambos implementan - pagos OhPay/Ahorramas
+      Mismos DTOs replicados - en capas UX, GW y Domain
+      3 capas para un - solo request HTTP
     Fragilidad
-      Solo 1 de 19 servicios<br/>tiene Circuit Breaker
-      Timeouts de 100s<br/>en todas las llamadas a FOH
-      SSL deshabilitado<br/>en varios gateways
-      Sin idempotency<br/>en transacciones de pago
+      Solo 1 de 19 servicios - tiene Circuit Breaker
+      Timeouts de 100s - en todas las llamadas a FOH
+      SSL deshabilitado - en varios gateways
+      Sin idempotency - en transacciones de pago
     Deuda Técnica
-      ext-foh en Java 8<br/>Spring Boot 2.3 legacy
-      3 variantes de HTTP Client<br/>Retrofit 2.5 / 3.0 / foundation-toh
-      Versiones inconsistentes<br/>de libs foundation 3.17 a 3.18.10
-      V0 endpoints legacy<br/>mantenidos sin deprecar
+      ext-foh en Java 8 - Spring Boot 2.3 legacy
+      3 variantes de HTTP Client - Retrofit 2.5 / 3.0 / foundation-toh
+      Versiones inconsistentes - de libs foundation 3.17 a 3.18.10
+      V0 endpoints legacy - mantenidos sin deprecar
     Escalabilidad
       MySQL pool max 10 conexiones
-      Redis single instance<br/>sin cluster
-      Sin rate limiting<br/>en ninguna capa
-      Pool HikariCP conservador<br/>idle 60s / max-life 3600s
+      Redis single instance - sin cluster
+      Sin rate limiting - en ninguna capa
+      Pool HikariCP conservador - idle 60s / max-life 3600s
     Observabilidad
-      Solo MDC manual<br/>sin distributed tracing
-      Sin métricas de<br/>cache hit ratio
-      Sin load testing<br/>automatizado
-```
+      Solo MDC manual - sin distributed tracing
+      Sin métricas de - cache hit ratio
+      Sin load testing - automatizado
+:::
 
 ---
 
@@ -160,47 +160,47 @@ Consolidar 19 microservicios en **4 servicios** organizados por responsabilidad 
 
 ### 2.2 Diagrama TO-BE — Arquitectura Target
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "Cliente"
-        APP[("App Móvil / Web<br/><i>Sin cambios en frontend</i>")]
+        APP[("App Móvil / Web - <i>Sin cambios en frontend</i>")]
     end
 
     subgraph "API Gateway"
-        APIGEE["Apigee<br/>Rate Limiting · Auth · Routing<br/>Throttling · Canary Routing"]
+        APIGEE["Apigee - Rate Limiting · Auth · Routing - Throttling · Canary Routing"]
     end
 
     subgraph "Microservicios Core"
         subgraph "PRODUCT MICROSERVICE"
             direction TB
-            PROD_API["API Layer<br/>(WebFlux + Netty)"]
-            PROD_DOMAIN["Domain Layer<br/>Product · Statements · Campaigns<br/>Card Details · Savings · Customer<br/>Transactions"]
-            PROD_CACHE["Multi-Level Cache<br/>L1: Caffeine · L2: Redis Cluster"]
+            PROD_API["API Layer - (WebFlux + Netty)"]
+            PROD_DOMAIN["Domain Layer - Product · Statements · Campaigns - Card Details · Savings · Customer - Transactions"]
+            PROD_CACHE["Multi-Level Cache - L1: Caffeine · L2: Redis Cluster"]
             PROD_API --> PROD_DOMAIN --> PROD_CACHE
         end
 
         subgraph "BUSINESS MICROSERVICE"
             direction TB
-            BIZ_API["API Layer<br/>(WebMVC + Virtual Threads)"]
-            BIZ_DOMAIN["Domain Layer<br/>Payment Orchestrator · Card Ops<br/>Cash Advance · Credit Line<br/>PIN Mgmt · Installments"]
-            BIZ_INFRA["Infrastructure<br/>Idempotency · Dist. Lock<br/>Transactional Outbox"]
+            BIZ_API["API Layer - (WebMVC + Virtual Threads)"]
+            BIZ_DOMAIN["Domain Layer - Payment Orchestrator · Card Ops - Cash Advance · Credit Line - PIN Mgmt · Installments"]
+            BIZ_INFRA["Infrastructure - Idempotency · Dist. Lock - Transactional Outbox"]
             BIZ_API --> BIZ_DOMAIN --> BIZ_INFRA
         end
     end
 
     subgraph "Servicios de Soporte"
-        AUTH["Auth Service<br/>(gw-auth-foh optimizado)<br/>Token Cache · OTP"]
-        INTEG["Integration Service<br/>(ext-foh migrado a Java 21)<br/>Notifications · CashOut"]
+        AUTH["Auth Service - (gw-auth-foh optimizado) - Token Cache · OTP"]
+        INTEG["Integration Service - (ext-foh migrado a Java 21) - Notifications · CashOut"]
     end
 
     subgraph "Infraestructura"
-        REDIS_C[("Redis Cluster<br/>6 nodos (3M+3R)<br/>Cache · Locks · Sessions")]
-        MYSQL_O[("MySQL<br/>Pool: 50 conex.<br/>Idempotency · Audit Log<br/>Outbox Events")]
-        PUBSUB_N["GCP PubSub<br/>Event Bus"]
-        OTEL["OpenTelemetry<br/>Tracing · Metrics · Logs"]
+        REDIS_C[("Redis Cluster - 6 nodos (3M+3R) - Cache · Locks · Sessions")]
+        MYSQL_O[("MySQL - Pool: 50 conex. - Idempotency · Audit Log - Outbox Events")]
+        PUBSUB_N["GCP PubSub - Event Bus"]
+        OTEL["OpenTelemetry - Tracing · Metrics · Logs"]
     end
 
-    FOH[("FOH Core Bank<br/>(Externo)")]
+    FOH[("FOH Core Bank - (Externo)")]
 
     APP --> APIGEE
     APIGEE -->|"Queries"| PROD_API
@@ -208,12 +208,12 @@ graph TB
     APIGEE -->|"Auth"| AUTH
 
     PROD_CACHE --> REDIS_C
-    PROD_DOMAIN -->|"Anti-Corruption Layer<br/>Circuit Breaker · Retry<br/>Bulkhead · Timeout 5-15s"| FOH
+    PROD_DOMAIN -->|"Anti-Corruption Layer - Circuit Breaker · Retry - Bulkhead · Timeout 5-15s"| FOH
     PROD_DOMAIN --> AUTH
 
     BIZ_INFRA --> REDIS_C
     BIZ_INFRA --> MYSQL_O
-    BIZ_DOMAIN -->|"Anti-Corruption Layer<br/>Circuit Breaker · Retry<br/>Idempotency · Encryption"| FOH
+    BIZ_DOMAIN -->|"Anti-Corruption Layer - Circuit Breaker · Retry - Idempotency · Encryption"| FOH
     BIZ_DOMAIN --> AUTH
     BIZ_INFRA -->|"Outbox Pattern"| PUBSUB_N
 
@@ -235,13 +235,13 @@ graph TB
     style FOH fill:#748ffc,stroke:#4c6ef5,color:#fff
     style REDIS_C fill:#e8e8e8,stroke:#868e96
     style MYSQL_O fill:#e8e8e8,stroke:#868e96
-```
+:::
 
 ### 2.3 Bounded Contexts
 
-```mermaid
+::: mermaid
 graph LR
-    subgraph "PRODUCT CONTEXT<br/>(Read-Heavy · Eventually Consistent)"
+    subgraph "PRODUCT CONTEXT - (Read-Heavy · Eventually Consistent)"
         P1["Product Catalog"]
         P2["Card Statements"]
         P3["Campaigns"]
@@ -251,23 +251,23 @@ graph LR
         P7["Transaction History"]
     end
 
-    subgraph "BUSINESS CONTEXT<br/>(Write-Heavy · Strongly Consistent)"
-        B1["Payment<br/>Orchestrator"]
+    subgraph "BUSINESS CONTEXT - (Write-Heavy · Strongly Consistent)"
+        B1["Payment - Orchestrator"]
         B2["Card Operations"]
-        B3["Cash Advance<br/>& Credit"]
-        B4["Installment<br/>Plans"]
+        B3["Cash Advance - & Credit"]
+        B4["Installment - Plans"]
         B5["PIN Management"]
         B6["Credit Line"]
-        B7["OTP<br/>Orchestration"]
+        B7["OTP - Orchestration"]
     end
 
-    subgraph "AUTH CONTEXT<br/>(Cross-Cutting)"
+    subgraph "AUTH CONTEXT - (Cross-Cutting)"
         A1["Token Mgmt"]
         A2["Session Mgmt"]
         A3["OTP Validation"]
     end
 
-    subgraph "INTEGRATION CONTEXT<br/>(Event-Driven · Async)"
+    subgraph "INTEGRATION CONTEXT - (Event-Driven · Async)"
         I1["FOH Adapter"]
         I2["Notification Publisher"]
         I3["CashOut Processor"]
@@ -299,7 +299,7 @@ graph LR
     style I1 fill:#ffe8cc,stroke:#e8590c
     style I2 fill:#ffe8cc,stroke:#e8590c
     style I3 fill:#ffe8cc,stroke:#e8590c
-```
+:::
 
 ---
 
@@ -307,22 +307,22 @@ graph LR
 
 ### 3.1 Tabla de Decisiones
 
-```mermaid
+::: mermaid
 graph TD
-    D1["ADR-001<br/>WebFlux para Product<br/>WebMVC + VThreads para Business"]
-    D2["ADR-002<br/>Arquitectura Hexagonal<br/>en ambos servicios"]
-    D3["ADR-003<br/>Transactional Outbox<br/>para eventos"]
-    D4["ADR-004<br/>Idempotency Key<br/>obligatorio en writes"]
-    D5["ADR-005<br/>Strangler Fig Pattern<br/>para migración"]
-    D6["ADR-006<br/>Auth service: optimizar<br/>no reescribir"]
+    D1["ADR-001 - WebFlux para Product - WebMVC + VThreads para Business"]
+    D2["ADR-002 - Arquitectura Hexagonal - en ambos servicios"]
+    D3["ADR-003 - Transactional Outbox - para eventos"]
+    D4["ADR-004 - Idempotency Key - obligatorio en writes"]
+    D5["ADR-005 - Strangler Fig Pattern - para migración"]
+    D6["ADR-006 - Auth service: optimizar - no reescribir"]
 
-    D1 -->|"habilita"| C1["Alta concurrencia<br/>en queries"]
-    D1 -->|"simplifica"| C2["Transacciones ACID<br/>en pagos"]
-    D2 -->|"facilita"| C3["Testeo y desacoplamiento<br/>de FOH Core Bank"]
-    D3 -->|"garantiza"| C4["Consistencia entre<br/>DB y eventos"]
-    D4 -->|"previene"| C5["Double-charging<br/>en pagos"]
-    D5 -->|"reduce"| C6["Riesgo de migración<br/>incremental"]
-    D6 -->|"optimiza"| C7["ROI alto con<br/>esfuerzo bajo"]
+    D1 -->|"habilita"| C1["Alta concurrencia - en queries"]
+    D1 -->|"simplifica"| C2["Transacciones ACID - en pagos"]
+    D2 -->|"facilita"| C3["Testeo y desacoplamiento - de FOH Core Bank"]
+    D3 -->|"garantiza"| C4["Consistencia entre - DB y eventos"]
+    D4 -->|"previene"| C5["Double-charging - en pagos"]
+    D5 -->|"reduce"| C6["Riesgo de migración - incremental"]
+    D6 -->|"optimiza"| C7["ROI alto con - esfuerzo bajo"]
 
     style D1 fill:#d0ebff,stroke:#1c7ed6
     style D2 fill:#d0ebff,stroke:#1c7ed6
@@ -330,7 +330,7 @@ graph TD
     style D4 fill:#d0ebff,stroke:#1c7ed6
     style D5 fill:#d0ebff,stroke:#1c7ed6
     style D6 fill:#d0ebff,stroke:#1c7ed6
-```
+:::
 
 ### ADR-001: WebFlux (Product) vs WebMVC + Virtual Threads (Business)
 
@@ -351,7 +351,7 @@ graph TD
 
 ### ADR-002: Arquitectura Hexagonal (Ports & Adapters)
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "Inbound Adapters"
         REST["REST Controller"]
@@ -359,16 +359,16 @@ graph LR
     end
 
     subgraph "Domain Core"
-        UC["Use Cases<br/>(Input Ports)"]
+        UC["Use Cases - (Input Ports)"]
         SVC["Domain Services"]
-        MODEL["Domain Model<br/>Aggregates · VOs · Events"]
+        MODEL["Domain Model - Aggregates · VOs · Events"]
     end
 
     subgraph "Outbound Adapters"
-        FOH_A["FOH Adapter<br/>(HTTP + Encryption)"]
-        REDIS_A["Redis Adapter<br/>(Cache + Locks)"]
-        DB_A["MySQL Adapter<br/>(JPA)"]
-        PUB_A["PubSub Adapter<br/>(Events)"]
+        FOH_A["FOH Adapter - (HTTP + Encryption)"]
+        REDIS_A["Redis Adapter - (Cache + Locks)"]
+        DB_A["MySQL Adapter - (JPA)"]
+        PUB_A["PubSub Adapter - (Events)"]
     end
 
     REST -->|"implements"| UC
@@ -379,7 +379,7 @@ graph LR
 
     style MODEL fill:#fff3bf,stroke:#f59f00
     style SVC fill:#d3f9d8,stroke:#2f9e44
-```
+:::
 
 **Justificación:** Actualmente la lógica de negocio está dispersa entre controladores y servicios que están fuertemente acoplados a `foundation-toh-spring-boot-httpclient`. Con Hexagonal:
 
@@ -394,7 +394,7 @@ graph LR
 
 ### ADR-003: Transactional Outbox Pattern
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant C as Controller
     participant S as PaymentService
@@ -416,7 +416,7 @@ sequenceDiagram
     deactivate S
 
     Note over OP: Scheduled job (cada 1s)
-    OP->>DB: SELECT * FROM outbox_events<br/>WHERE published=false
+    OP->>DB: SELECT * FROM outbox_events - WHERE published=false
     OP->>PS: publish(event)
     OP->>DB: UPDATE published=true
 
@@ -424,9 +424,9 @@ sequenceDiagram
     N->>N: Process notification
 
     Note over OP: Si PubSub falla
-    OP->>OP: Retry con exponential backoff<br/>Max 5 intentos
-    OP->>DB: Si max_retries excedido<br/>→ Dead Letter Queue
-```
+    OP->>OP: Retry con exponential backoff - Max 5 intentos
+    OP->>DB: Si max_retries excedido - → Dead Letter Queue
+:::
 
 **Justificación:** El sistema actual (`ext-foh` y `domain-operations-toh`) publica eventos a GCP PubSub directamente en el flujo de la transacción. Esto tiene un problema fundamental:
 
@@ -445,7 +445,7 @@ Con Transactional Outbox, el evento se persiste en la misma transacción que el 
 
 ### ADR-004: Idempotency Key en Transacciones
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant App as App Móvil
     participant API as Business MS
@@ -454,9 +454,9 @@ sequenceDiagram
     participant FOH as FOH Core Bank
 
     Note over App: Red inestable → retry automático
-    App->>API: POST /payment/ohpay<br/>X-Idempotency-Key: abc-123
+    App->>API: POST /payment/ohpay - X-Idempotency-Key: abc-123
 
-    API->>DB: SELECT * FROM idempotency_keys<br/>WHERE key = 'abc-123'
+    API->>DB: SELECT * FROM idempotency_keys - WHERE key = 'abc-123'
     alt Key no existe (primer intento)
         API->>Lock: SETNX lock:payment:user123 (TTL:30s)
         Lock-->>API: OK (lock adquirido)
@@ -467,14 +467,14 @@ sequenceDiagram
         API-->>App: 200 OK {transactionId: "txn-456"}
     else Key ya existe (retry)
         DB-->>API: Response cacheada encontrada
-        API-->>App: 200 OK {transactionId: "txn-456"}<br/>(misma respuesta, sin ejecutar de nuevo)
+        API-->>App: 200 OK {transactionId: "txn-456"} - (misma respuesta, sin ejecutar de nuevo)
     end
 
     Note over App: Segundo intento (retry por timeout)
-    App->>API: POST /payment/ohpay<br/>X-Idempotency-Key: abc-123
+    App->>API: POST /payment/ohpay - X-Idempotency-Key: abc-123
     API->>DB: Key exists → return cached response
     API-->>App: 200 OK {transactionId: "txn-456"}
-```
+:::
 
 **Justificación:** El sistema actual **no tiene protección contra double-submit**. Si un usuario hace tap dos veces en "Pagar" o el cliente hace retry por timeout, se pueden ejecutar dos pagos. Esto es especialmente crítico porque:
 
@@ -488,27 +488,27 @@ El patrón de Idempotency Key es estándar en fintech (Stripe, MercadoPago, Yape
 
 ### ADR-005: Strangler Fig Pattern para Migración
 
-```mermaid
+::: mermaid
 graph LR
-    subgraph "Phase 0<br/>Foundation (2 sem)"
-        F0["Infra · CI/CD<br/>Observabilidad<br/>Redis Cluster<br/>Archetype Maven"]
+    subgraph "Phase 0 - Foundation (2 sem)"
+        F0["Infra · CI/CD - Observabilidad - Redis Cluster - Archetype Maven"]
     end
 
-    subgraph "Phase 1-2<br/>Product (8 sem)"
-        F1["Build Product MS<br/>22 endpoints"]
-        F2["Canary Cutover<br/>5% → 100%"]
-        F1X["Eliminar 9 servicios<br/>legacy de lectura"]
+    subgraph "Phase 1-2 - Product (8 sem)"
+        F1["Build Product MS - 22 endpoints"]
+        F2["Canary Cutover - 5% → 100%"]
+        F1X["Eliminar 9 servicios - legacy de lectura"]
     end
 
-    subgraph "Phase 3-4<br/>Business (11 sem)"
-        F3["Build Business MS<br/>20+ endpoints<br/>SAGA · Idempotency"]
-        F4["Blue/Green Cutover<br/>por tipo de operación"]
-        F3X["Eliminar 6 servicios<br/>legacy de escritura"]
+    subgraph "Phase 3-4 - Business (11 sem)"
+        F3["Build Business MS - 20+ endpoints - SAGA · Idempotency"]
+        F4["Blue/Green Cutover - por tipo de operación"]
+        F3X["Eliminar 6 servicios - legacy de escritura"]
     end
 
-    subgraph "Phase 5-6<br/>Modernize (10 sem)"
-        F5["Migrar ext-foh<br/>Java 8 → 21"]
-        F6["Optimizar Auth<br/>Cleanup · Docs"]
+    subgraph "Phase 5-6 - Modernize (10 sem)"
+        F5["Migrar ext-foh - Java 8 → 21"]
+        F6["Optimizar Auth - Cleanup · Docs"]
     end
 
     F0 --> F1 --> F2 --> F1X --> F3 --> F4 --> F3X --> F5 --> F6
@@ -522,7 +522,7 @@ graph LR
     style F3X fill:#ffc9c9,stroke:#e03131
     style F5 fill:#ffe8cc,stroke:#e8590c
     style F6 fill:#ffe8cc,stroke:#e8590c
-```
+:::
 
 **Justificación:** Migración big-bang (apagar legacy y encender nuevo) es inaceptable para un sistema financiero en producción. Strangler Fig permite:
 
@@ -553,28 +553,28 @@ graph LR
 
 ### 4.1 Vista General de Patrones
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "Nivel 1: Ingress"
-        RL["Rate Limiting<br/>(Apigee + App)"]
+        RL["Rate Limiting - (Apigee + App)"]
     end
 
     subgraph "Nivel 2: Application"
-        VT["Virtual Threads<br/>(Java 21)<br/>10K+ concurrent requests"]
-        CB["Circuit Breaker<br/>(Resilience4j)<br/>por downstream service"]
-        BH["Bulkhead<br/>(Semaphore)<br/>limita presión sobre FOH"]
-        TL["Time Limiter<br/>5-15s vs 100s actual"]
+        VT["Virtual Threads - (Java 21) - 10K+ concurrent requests"]
+        CB["Circuit Breaker - (Resilience4j) - por downstream service"]
+        BH["Bulkhead - (Semaphore) - limita presión sobre FOH"]
+        TL["Time Limiter - 5-15s vs 100s actual"]
     end
 
     subgraph "Nivel 3: Data"
-        MC["Multi-Level Cache<br/>L1: Caffeine (local)<br/>L2: Redis Cluster"]
-        DL["Distributed Lock<br/>(Redis SETNX)<br/>prevent double-submit"]
-        IK["Idempotency Key<br/>(MySQL)<br/>dedup transacciones"]
+        MC["Multi-Level Cache - L1: Caffeine (local) - L2: Redis Cluster"]
+        DL["Distributed Lock - (Redis SETNX) - prevent double-submit"]
+        IK["Idempotency Key - (MySQL) - dedup transacciones"]
     end
 
     subgraph "Nivel 4: Async"
-        OB["Transactional Outbox<br/>atomic event publishing"]
-        AE["Async Events<br/>(GCP PubSub)<br/>notifications decoupled"]
+        OB["Transactional Outbox - atomic event publishing"]
+        AE["Async Events - (GCP PubSub) - notifications decoupled"]
     end
 
     RL --> VT
@@ -589,11 +589,11 @@ graph TB
     style MC fill:#d3f9d8,stroke:#2f9e44
     style DL fill:#fff3bf,stroke:#f59f00
     style OB fill:#e5dbff,stroke:#7950f2
-```
+:::
 
 ### 4.2 Flujo de Pago con todos los Patrones
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant App as App Móvil
     participant Apigee as Apigee
@@ -604,9 +604,9 @@ sequenceDiagram
     participant FOH as FOH Core Bank
     participant PubSub as GCP PubSub
 
-    App->>Apigee: POST /business/v1/payment/ohpay<br/>X-Idempotency-Key: idem-123
+    App->>Apigee: POST /business/v1/payment/ohpay - X-Idempotency-Key: idem-123
 
-    Note over Apigee: Rate Limit Check<br/>5 pagos/min por usuario
+    Note over Apigee: Rate Limit Check - 5 pagos/min por usuario
     Apigee->>BIZ: Forward (if under limit)
 
     Note over BIZ: Virtual Thread asignado (~1KB)
@@ -625,7 +625,7 @@ sequenceDiagram
 
     Note over BIZ: Encrypt request (RSA+AES)
 
-    BIZ->>FOH: POST /api/payment<br/>(Circuit Breaker: foh-payment-cb)<br/>(Timeout: 10s)<br/>(Bulkhead: max 50 concurrent)
+    BIZ->>FOH: POST /api/payment - (Circuit Breaker: foh-payment-cb) - (Timeout: 10s) - (Bulkhead: max 50 concurrent)
     FOH-->>BIZ: 200 OK {reference: "FOH-789"}
 
     Note over BIZ,DB: BEGIN TRANSACTION (ACID)
@@ -641,19 +641,19 @@ sequenceDiagram
     Note over DB,PubSub: Async (Outbox Processor, cada 1s)
     DB->>PubSub: Publish PaymentCompletedEvent
     PubSub->>PubSub: Notify subscribers
-```
+:::
 
 ### 4.3 Circuit Breaker — Estados y Comportamiento
 
-```mermaid
+::: mermaid
 stateDiagram-v2
     [*] --> Closed: Inicio
 
-    Closed --> Open: failure_rate > 50%<br/>o slow_call_rate > 80%
-    Closed --> Closed: Requests normales<br/>(sliding window: 20 calls)
+    Closed --> Open: failure_rate > 50% - o slow_call_rate > 80%
+    Closed --> Closed: Requests normales - (sliding window: 20 calls)
 
-    Open --> HalfOpen: Después de wait_duration<br/>(30s para FOH, 10s para Auth)
-    Open --> Open: Requests rechazados<br/>→ fallback (cache stale o error)
+    Open --> HalfOpen: Después de wait_duration - (30s para FOH, 10s para Auth)
+    Open --> Open: Requests rechazados - → fallback (cache stale o error)
 
     HalfOpen --> Closed: 5 calls exitosos
     HalfOpen --> Open: Cualquier fallo
@@ -672,17 +672,17 @@ stateDiagram-v2
         - Business: return error + retry info
         - Auth: return cached token if available
     end note
-```
+:::
 
 ### 4.4 Multi-Level Cache Strategy (Product MS)
 
-```mermaid
+::: mermaid
 flowchart TD
-    REQ["Request entrante"] --> L1{"L1 Cache<br/>(Caffeine)"}
+    REQ["Request entrante"] --> L1{"L1 Cache - (Caffeine)"}
     L1 -->|"HIT (~0.1ms)"| RES["Response"]
-    L1 -->|"MISS"| L2{"L2 Cache<br/>(Redis Cluster)"}
+    L1 -->|"MISS"| L2{"L2 Cache - (Redis Cluster)"}
     L2 -->|"HIT (~2ms)"| POP_L1["Populate L1"] --> RES
-    L2 -->|"MISS"| FOH_CALL["Llamada a FOH<br/>(+ encryption)"]
+    L2 -->|"MISS"| FOH_CALL["Llamada a FOH - (+ encryption)"]
     FOH_CALL --> POP_BOTH["Populate L1 + L2"] --> RES
 
     subgraph "TTL por recurso"
@@ -700,7 +700,7 @@ flowchart TD
     style L2 fill:#d0ebff,stroke:#1c7ed6
     style FOH_CALL fill:#ffc9c9,stroke:#e03131
     style T7 fill:#ffc9c9,stroke:#e03131
-```
+:::
 
 ---
 
@@ -708,7 +708,7 @@ flowchart TD
 
 ### 5.1 Consolidación de Servicios
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "ACTUAL (19 servicios)"
         A1["ux-qry-toh-apigee"]
@@ -752,11 +752,11 @@ graph LR
     style N3 fill:#fff3bf,stroke:#f59f00
     style N4 fill:#ffe8cc,stroke:#e8590c
     style X fill:#ffc9c9,stroke:#e03131
-```
+:::
 
 ### 5.2 Reducción de Hops por Request
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "ACTUAL: 4 hops"
         C1["App"] -->|"1"| AP1["Apigee"] -->|"2"| UX1["UX Service"] -->|"3"| GW1["Gateway"] -->|"4"| FOH1["FOH"]
@@ -769,7 +769,7 @@ graph LR
     style UX1 fill:#ffc9c9,stroke:#e03131
     style GW1 fill:#ffc9c9,stroke:#e03131
     style MS fill:#d3f9d8,stroke:#2f9e44
-```
+:::
 
 **Justificación:** Cada hop agrega ~5-20ms de latencia de red + serialización/deserialización. Eliminar 2 hops intermedios reduce latencia base en ~10-40ms por request. En el flujo de pago actual, el request atraviesa: Apigee → ux-cmd-toh → gw-cmd-toh → FOH (4 hops). En el nuevo: Apigee → Business MS → FOH (2 hops). Esto es especialmente importante para alta concurrencia donde la latencia acumulada reduce el throughput.
 
@@ -777,7 +777,7 @@ graph LR
 
 ## 6. TIMELINE DE MIGRACIÓN
 
-```mermaid
+::: mermaid
 gantt
     title Plan de Migración Tunki TOH
     dateFormat YYYY-MM-DD
@@ -817,13 +817,13 @@ gantt
     section Phase 6 - Cleanup
     Cleanup V0 endpoints + libs          :cl1, after m2, 14d
     Documentation + Runbooks             :cl2, after cl1, 14d
-```
+:::
 
 ---
 
 ## 7. COMPARATIVA FINAL
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "AS-IS"
         direction TB
@@ -870,13 +870,13 @@ graph TB
     style TO_CB fill:#d3f9d8,stroke:#2f9e44
     style TO_I fill:#d3f9d8,stroke:#2f9e44
     style TO_TPS fill:#d3f9d8,stroke:#2f9e44
-```
+:::
 
 ---
 
 ## 8. RESUMEN DE RIESGOS Y MITIGACIÓN
 
-```mermaid
+::: mermaid
 quadrantChart
     title Matriz de Riesgos
     x-axis "Baja Probabilidad" --> "Alta Probabilidad"
@@ -893,7 +893,7 @@ quadrantChart
     "Data inconsistency en cutover": [0.25, 0.85]
     "Apigee routing errors": [0.4, 0.5]
     "Performance regression": [0.3, 0.55]
-```
+:::
 
 | Riesgo | Mitigación |
 |--------|------------|
@@ -916,66 +916,66 @@ quadrantChart
 
 Muestra el sistema Tunki TOH y sus relaciones con actores externos y sistemas.
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "Actores"
-        USER["👤 Usuario Final<br/>(App Móvil / Web)"]
-        OPS["👤 Equipo de Operaciones<br/>(Monitoreo / Soporte)"]
+        USER["👤 Usuario Final - (App Móvil / Web)"]
+        OPS["👤 Equipo de Operaciones - (Monitoreo / Soporte)"]
     end
 
     subgraph "Sistema Tunki TOH"
-        TUNKI["🏛️ Tunki TOH Platform<br/><br/>Sistema de gestión de Tarjeta OH<br/>Pagos · Consultas · Operaciones<br/>Estados de Cuenta · AhorroH"]
+        TUNKI["🏛️ Tunki TOH Platform -  - Sistema de gestión de Tarjeta OH - Pagos · Consultas · Operaciones - Estados de Cuenta · AhorroH"]
     end
 
     subgraph "Sistemas Externos"
-        FOH["🏦 FOH Core Banking<br/>(Financiera OH)<br/><br/>Core bancario externo<br/>Procesamiento de transacciones<br/>Datos de cuenta y tarjeta"]
+        FOH["🏦 FOH Core Banking - (Financiera OH) -  - Core bancario externo - Procesamiento de transacciones - Datos de cuenta y tarjeta"]
 
-        PUBSUB["☁️ GCP PubSub<br/><br/>Message broker<br/>Event streaming"]
+        PUBSUB["☁️ GCP PubSub -  - Message broker - Event streaming"]
 
-        APIGEE_EXT["🔒 Apigee<br/>(Google Cloud)<br/><br/>API Management<br/>Rate limiting · Auth"]
+        APIGEE_EXT["🔒 Apigee - (Google Cloud) -  - API Management - Rate limiting · Auth"]
 
-        OTEL_EXT["📊 OpenTelemetry<br/>Collector<br/><br/>Observabilidad centralizada<br/>Traces · Metrics · Logs"]
+        OTEL_EXT["📊 OpenTelemetry - Collector -  - Observabilidad centralizada - Traces · Metrics · Logs"]
     end
 
-    USER -->|"HTTPS/REST<br/>Consultas, pagos,<br/>operaciones de tarjeta"| TUNKI
-    OPS -->|"HTTPS<br/>Dashboards,<br/>alertas, logs"| OTEL_EXT
-    TUNKI -->|"HTTPS/REST<br/>Encrypted (RSA+AES)<br/>Transacciones financieras"| FOH
-    TUNKI -->|"gRPC<br/>Domain Events<br/>(pagos, notificaciones)"| PUBSUB
-    TUNKI -->|"HTTPS<br/>Routing, throttling,<br/>API keys"| APIGEE_EXT
-    TUNKI -->|"OTLP<br/>Traces, metrics,<br/>structured logs"| OTEL_EXT
+    USER -->|"HTTPS/REST - Consultas, pagos, - operaciones de tarjeta"| TUNKI
+    OPS -->|"HTTPS - Dashboards, - alertas, logs"| OTEL_EXT
+    TUNKI -->|"HTTPS/REST - Encrypted (RSA+AES) - Transacciones financieras"| FOH
+    TUNKI -->|"gRPC - Domain Events - (pagos, notificaciones)"| PUBSUB
+    TUNKI -->|"HTTPS - Routing, throttling, - API keys"| APIGEE_EXT
+    TUNKI -->|"OTLP - Traces, metrics, - structured logs"| OTEL_EXT
 
     style TUNKI fill:#438dd5,stroke:#2e6295,color:#fff
     style FOH fill:#999999,stroke:#6b6b6b,color:#fff
     style PUBSUB fill:#999999,stroke:#6b6b6b,color:#fff
     style APIGEE_EXT fill:#999999,stroke:#6b6b6b,color:#fff
     style OTEL_EXT fill:#999999,stroke:#6b6b6b,color:#fff
-```
+:::
 
 ### 9.2 Nivel 2: Container Diagram
 
 Muestra los containers (aplicaciones desplegables) dentro del sistema y sus interacciones.
 
-```mermaid
+::: mermaid
 graph TB
     USER["👤 Usuario Final"]
 
     subgraph "Tunki TOH Platform"
-        APIGEE["🔒 API Gateway<br/>(Apigee)<br/><br/>Rate limiting<br/>Routing · Canary<br/>API key validation"]
+        APIGEE["🔒 API Gateway - (Apigee) -  - Rate limiting - Routing · Canary - API key validation"]
 
         subgraph "Containers Desplegables"
-            PRODUCT["🟢 Product MS<br/>(Spring Boot 3.5 / WebFlux)<br/><br/>Java 21 · Netty<br/>Consultas de producto,<br/>movimientos, EECC,<br/>campañas, AhorroH,<br/>datos de tarjeta"]
+            PRODUCT["🟢 Product MS - (Spring Boot 3.5 / WebFlux) -  - Java 21 · Netty - Consultas de producto, - movimientos, EECC, - campañas, AhorroH, - datos de tarjeta"]
 
-            BUSINESS["🔵 Business MS<br/>(Spring Boot 3.5 / WebMVC)<br/><br/>Java 21 · Virtual Threads<br/>Pagos, operaciones de<br/>tarjeta, avance efectivo,<br/>cambio de PIN, pase<br/>a cuotas, línea de crédito"]
+            BUSINESS["🔵 Business MS - (Spring Boot 3.5 / WebMVC) -  - Java 21 · Virtual Threads - Pagos, operaciones de - tarjeta, avance efectivo, - cambio de PIN, pase - a cuotas, línea de crédito"]
 
-            AUTH["🟡 Auth Service<br/>(Spring Boot 3.5)<br/><br/>Java 21<br/>Tokens FOH OAuth<br/>OTP management<br/>Session cache"]
+            AUTH["🟡 Auth Service - (Spring Boot 3.5) -  - Java 21 - Tokens FOH OAuth - OTP management - Session cache"]
 
-            INTEGRATION["🟠 Integration Service<br/>(Spring Boot 3.5)<br/><br/>Java 21 (migrado de Java 8)<br/>Adaptador FOH externo<br/>Notificaciones<br/>CashOut processing"]
+            INTEGRATION["🟠 Integration Service - (Spring Boot 3.5) -  - Java 21 (migrado de Java 8) - Adaptador FOH externo - Notificaciones - CashOut processing"]
         end
 
         subgraph "Data Stores"
-            REDIS["🔴 Redis Cluster<br/>(6 nodos: 3M + 3R)<br/><br/>L2 Cache · Distributed Locks<br/>Token Cache · Sessions"]
+            REDIS["🔴 Redis Cluster - (6 nodos: 3M + 3R) -  - L2 Cache · Distributed Locks - Token Cache · Sessions"]
 
-            MYSQL["🐬 MySQL<br/><br/>Idempotency keys<br/>Transaction audit log<br/>Outbox events<br/>PIN attempt counter"]
+            MYSQL["🐬 MySQL -  - Idempotency keys - Transaction audit log - Outbox events - PIN attempt counter"]
         end
     end
 
@@ -989,18 +989,18 @@ graph TB
     APIGEE -->|"Commands"| BUSINESS
     APIGEE -->|"Auth"| AUTH
 
-    PRODUCT -->|"Reactive WebClient<br/>encrypted + CB + retry"| FOH
+    PRODUCT -->|"Reactive WebClient - encrypted + CB + retry"| FOH
     PRODUCT -->|"R2DBC Reactive"| REDIS
     PRODUCT -->|"Token request"| AUTH
 
-    BUSINESS -->|"HTTP Client<br/>encrypted + CB + idempotency"| FOH
+    BUSINESS -->|"HTTP Client - encrypted + CB + idempotency"| FOH
     BUSINESS -->|"JPA/Hibernate"| MYSQL
-    BUSINESS -->|"Lettuce<br/>locks + cache"| REDIS
+    BUSINESS -->|"Lettuce - locks + cache"| REDIS
     BUSINESS -->|"Token request"| AUTH
     BUSINESS -->|"Outbox → publish"| PUBSUB
 
     AUTH -->|"OAuth2 token"| FOH
-    AUTH -->|"Jedis<br/>token cache"| REDIS
+    AUTH -->|"Jedis - token cache"| REDIS
 
     PUBSUB -->|"Event subscription"| INTEGRATION
     INTEGRATION -->|"HTTP"| FOH
@@ -1012,11 +1012,11 @@ graph TB
     style REDIS fill:#ff6b6b,stroke:#e03131,color:#fff
     style MYSQL fill:#20c997,stroke:#0ca678,color:#fff
     style FOH fill:#999999,stroke:#6b6b6b,color:#fff
-```
+:::
 
 ### 9.3 Nivel 3: Component Diagram — Product Microservice
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "Product Microservice"
         subgraph "API Layer (Inbound Adapters)"
@@ -1050,9 +1050,9 @@ graph TB
                 FTA["FohTransactionAdapter"]
             end
             subgraph "Cross-Cutting"
-                CACHE["MultiLevelCacheAdapter<br/>L1: Caffeine · L2: Redis"]
+                CACHE["MultiLevelCacheAdapter - L1: Caffeine · L2: Redis"]
                 AUTH_A["AuthTokenAdapter"]
-                ENCRYPT["FohEncryptionModule<br/>RSA + AES"]
+                ENCRYPT["FohEncryptionModule - RSA + AES"]
             end
         end
     end
@@ -1084,11 +1084,11 @@ graph TB
     style TC fill:#d3f9d8,stroke:#2f9e44
     style CACHE fill:#fff3bf,stroke:#f59f00
     style ENCRYPT fill:#ffc9c9,stroke:#e03131
-```
+:::
 
 ### 9.4 Nivel 3: Component Diagram — Business Microservice
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "Business Microservice"
         subgraph "API Layer (Inbound Adapters)"
@@ -1104,7 +1104,7 @@ graph TB
         end
 
         subgraph "Domain Layer (Use Cases + Services)"
-            PAY_O["PaymentOrchestrator<br/>(SAGA Pattern)"]
+            PAY_O["PaymentOrchestrator - (SAGA Pattern)"]
             CARD_S["CardOperationService"]
             CASH_S["CashAdvanceService"]
             CREDIT_S["CashCreditService"]
@@ -1124,16 +1124,16 @@ graph TB
                 FINST["FohInstallmentAdapter"]
             end
             subgraph "Persistence"
-                TX_LOG["TransactionLogAdapter<br/>(MySQL JPA)"]
-                IDEM["IdempotencyAdapter<br/>(MySQL)"]
-                OUTBOX["OutboxEventAdapter<br/>(MySQL)"]
+                TX_LOG["TransactionLogAdapter - (MySQL JPA)"]
+                IDEM["IdempotencyAdapter - (MySQL)"]
+                OUTBOX["OutboxEventAdapter - (MySQL)"]
             end
             subgraph "Cross-Cutting"
-                LOCK["DistributedLockAdapter<br/>(Redis SETNX)"]
+                LOCK["DistributedLockAdapter - (Redis SETNX)"]
                 AUTH_B["AuthTokenAdapter"]
                 OTP_A["OtpComponentAdapter"]
                 ENCRYPT_B["FohEncryptionModule"]
-                EVENTS["EventPublisher<br/>(PubSub via Outbox)"]
+                EVENTS["EventPublisher - (PubSub via Outbox)"]
             end
         end
     end
@@ -1166,11 +1166,11 @@ graph TB
     style IDEM fill:#fff3bf,stroke:#f59f00
     style OUTBOX fill:#fff3bf,stroke:#f59f00
     style ENCRYPT_B fill:#ffc9c9,stroke:#e03131
-```
+:::
 
 ### 9.5 Nivel 4: Code Diagram — Payment Orchestrator (detalle)
 
-```mermaid
+::: mermaid
 classDiagram
     class PaymentController {
         +processOhPay(request, idempotencyKey) PaymentResult
@@ -1265,7 +1265,7 @@ classDiagram
     PaymentOrchestrator ..> PaymentCompletedEvent : "publica"
     Payment --> PaymentMethod
     Payment --> PaymentStatus
-```
+:::
 
 ---
 

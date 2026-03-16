@@ -21,33 +21,33 @@
 
 > Vista mas amplia del sistema. Muestra Tunki TOH como caja negra y sus interacciones externas.
 
-```mermaid
+::: mermaid
 graph TB
     subgraph external ["Actores Externos"]
-        USER["👤 Usuario Final<br/><i>App SIP (iOS/Android)</i>"]
-        OPS["👨‍💼 Operador Interno<br/><i>Backoffice (futuro)</i>"]
+        USER["👤 Usuario Final - <i>App SIP (iOS/Android)</i>"]
+        OPS["👨‍💼 Operador Interno - <i>Backoffice (futuro)</i>"]
     end
 
     subgraph tunki ["🏗️ Tunki TOH Platform"]
-        SYSTEM["Tunki TOH<br/>v3.4<br/><br/><i>15 Microservicios<br/>~70 endpoints<br/>3 capas (Journey, Producto,<br/>Negocio)</i>"]
+        SYSTEM["Tunki TOH - v3.4 -  - <i>15 Microservicios - ~70 endpoints - 3 capas (Journey, Producto, - Negocio)</i>"]
     end
 
     subgraph external_systems ["Sistemas Externos"]
-        FOH["🏦 FOH Core Banking<br/><i>Sistema core de<br/>Financiera OH<br/>(9 core services)</i>"]
-        APIGEE["🌐 Apigee<br/><i>API Gateway<br/>Rate Limiting, Auth,<br/>Routing perimetral</i>"]
-        NOTIF_EXT["📱 Canal de Notificaciones<br/><i>SMS, Email, Push<br/>(via us-component-notification)</i>"]
+        FOH["🏦 FOH Core Banking - <i>Sistema core de - Financiera OH - (9 core services)</i>"]
+        APIGEE["🌐 Apigee - <i>API Gateway - Rate Limiting, Auth, - Routing perimetral</i>"]
+        NOTIF_EXT["📱 Canal de Notificaciones - <i>SMS, Email, Push - (via us-component-notification)</i>"]
     end
 
-    USER -->|"HTTPS/REST<br/>Consultas, Pagos,<br/>Operaciones"| APIGEE
+    USER -->|"HTTPS/REST - Consultas, Pagos, - Operaciones"| APIGEE
     OPS -.->|"(futuro)"| APIGEE
-    APIGEE -->|"HTTPS/REST<br/>Routing"| SYSTEM
-    SYSTEM -->|"HTTPS/REST<br/>Transacciones financieras,<br/>Consultas de datos,<br/>OTP"| FOH
-    SYSTEM -->|"Confirmaciones<br/>SMS/Email"| NOTIF_EXT
+    APIGEE -->|"HTTPS/REST - Routing"| SYSTEM
+    SYSTEM -->|"HTTPS/REST - Transacciones financieras, - Consultas de datos, - OTP"| FOH
+    SYSTEM -->|"Confirmaciones - SMS/Email"| NOTIF_EXT
 
     style SYSTEM fill:#339af0,stroke:#1c7ed6,color:#fff
     style FOH fill:#748ffc,stroke:#4c6ef5,color:#fff
     style APIGEE fill:#fcc419,stroke:#f59f00,color:#000
-```
+:::
 
 ### Descripcion de relaciones
 
@@ -66,7 +66,7 @@ graph TB
 
 #### Request Flow — Routing entre contenedores
 
-```mermaid
+::: mermaid
 graph TB
     APP["📱 App SIP"] --> APIGEE["🌐 Apigee"]
     APIGEE --> DISP
@@ -74,33 +74,33 @@ graph TB
     subgraph tunki ["🏗️ Tunki TOH Platform"]
 
         subgraph journey ["🟡 JOURNEY"]
-            DISP["<b>jn-sip-toh-dispatcher</b><br/><i>WebFlux · Channel-Aware</i><br/>2 ep"]
+            DISP["jn-sip-toh-dispatcher - <i>WebFlux · Channel-Aware</i> - 2 ep"]
         end
 
         subgraph product ["🟠 PRODUCTO (8 MS — SB 4.0 + Virtual Threads)"]
             direction LR
             subgraph prod_core ["Producto"]
-                HOME["<b>home</b><br/><i>Catalogo, movimientos</i><br/>6 ep"]
-                EECC["<b>eecc</b><br/><i>Estados de cuenta</i><br/>8 ep"]
-                CAMP["<b>campaigns</b><br/><i>Campanas (READ)</i><br/>5 ep"]
-                INST["<b>installments</b><br/><i>Pase a cuotas</i><br/>8 ep"]
+                HOME["home - <i>Catalogo, movimientos</i> - 6 ep"]
+                EECC["eecc - <i>Estados de cuenta</i> - 8 ep"]
+                CAMP["campaigns - <i>Campanas (READ)</i> - 5 ep"]
+                INST["installments - <i>Pase a cuotas</i> - 8 ep"]
             end
             subgraph prod_sub ["Sub-Producto"]
-                CC["<b>cash-credit</b><br/>6 ep"]
-                CA["<b>cash-advance</b><br/>3 ep"]
-                DF["<b>defer</b><br/>5 ep"]
-                CL["<b>credit-line</b><br/>3 ep"]
+                CC["cash-credit - 6 ep"]
+                CA["cash-advance - 3 ep"]
+                DF["defer - 5 ep"]
+                CL["credit-line - 3 ep"]
             end
         end
 
         subgraph business ["🔵 NEGOCIO (6 MS — SB 4.0 + Virtual Threads)"]
             direction LR
-            PAY["<b>payments</b><br/><i>Pagos debito/ahorramas</i><br/>6 ep"]
-            PREQ["<b>product-requests</b><br/><i>OTP centralizado</i><br/>5 ep"]
-            ACT["<b>activation</b><br/>4 ep"]
-            PIN["<b>card-change-pin</b><br/>2 ep"]
-            CFG["<b>card-config</b><br/>3 ep"]
-            CVV["<b>card-cvv-data</b><br/><i>PCI-DSS</i><br/>4 ep"]
+            PAY["payments - <i>Pagos debito/ahorramas</i> - 6 ep"]
+            PREQ["product-requests - <i>OTP centralizado</i> - 5 ep"]
+            ACT["activation - 4 ep"]
+            PIN["card-change-pin - 2 ep"]
+            CFG["card-config - 3 ep"]
+            CVV["card-cvv-data - <i>PCI-DSS</i> - 4 ep"]
         end
 
     end
@@ -109,8 +109,8 @@ graph TB
     DISP -->|"Simulations (directo)"| CC & CA & DF & CL
     DISP --> PAY & PREQ & ACT & PIN & CFG & CVV
 
-    CAMP -.->|"Navegacion<br/>(gateway READ)"| CC & CA & DF & CL
-    PREQ ==>|"Ejecutar post-OTP<br/>(WRITE)"| CC & CA & DF & CL
+    CAMP -.->|"Navegacion - (gateway READ)"| CC & CA & DF & CL
+    PREQ ==>|"Ejecutar post-OTP - (WRITE)"| CC & CA & DF & CL
 
     style DISP fill:#fcc419,stroke:#f59f00,color:#000
     style HOME fill:#ff922b,stroke:#e8590c,color:#fff
@@ -127,7 +127,7 @@ graph TB
     style PIN fill:#339af0,stroke:#1c7ed6,color:#fff
     style CFG fill:#339af0,stroke:#1c7ed6,color:#fff
     style CVV fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 > **Leyenda:** 🟠 naranja claro = Producto (`pd-sip-toh-*`), 🟠 naranja oscuro = Sub-Producto (`pd-sip-toh-*`), 🔵 azul = Negocio (`bs-sip-toh-*`)
 > **Linea punteada (-.->):** Navegacion — `campaigns` actua como gateway READ a sub-productos (elegibilidad, info).
@@ -136,17 +136,17 @@ graph TB
 
 #### Data Flow — Infraestructura compartida
 
-```mermaid
+::: mermaid
 graph LR
     subgraph capas ["15 Microservicios"]
         PD["🟠 8 Producto"]
         BS["🔵 6 Negocio"]
     end
 
-    MONGO[("🍃 MongoDB 7.x<br/>Replica Set · 14 dbs")]
-    REDIS[("🔴 Redis Cluster 7.x<br/>6 nodos · Cache L2 + Locks")]
-    PUBSUB["☁️ GCP Pub/Sub<br/>Domain Events (Outbox)"]
-    CS["🏛️ FOH Core Services<br/>8 servicios"]
+    MONGO[("🍃 MongoDB 7.x - Replica Set · 14 dbs")]
+    REDIS[("🔴 Redis Cluster 7.x - 6 nodos · Cache L2 + Locks")]
+    PUBSUB["☁️ GCP Pub/Sub - Domain Events (Outbox)"]
+    CS["🏛️ FOH Core Services - 8 servicios"]
 
     PD -->|"DB propia por MS"| MONGO
     BS -->|"DB propia por MS"| MONGO
@@ -154,8 +154,8 @@ graph LR
     PD -->|"Cache L1+L2"| REDIS
     BS -->|"Locks + Cache"| REDIS
 
-    PD -->|"Change Streams<br/>(cash-credit, cash-advance)"| PUBSUB
-    BS -->|"Change Streams<br/>(payments)"| PUBSUB
+    PD -->|"Change Streams - (cash-credit, cash-advance)"| PUBSUB
+    BS -->|"Change Streams - (payments)"| PUBSUB
 
     PD --> CS
     BS --> CS
@@ -164,7 +164,7 @@ graph LR
     style REDIS fill:#ff6b6b,stroke:#e03131,color:#fff
     style PD fill:#ff922b,stroke:#e8590c,color:#fff
     style BS fill:#339af0,stroke:#1c7ed6,color:#fff
-```
+:::
 
 > **Nota:** `jn-sip-toh-dispatcher` no tiene DB, cache ni conexion a Core Services — solo routing.
 
@@ -202,7 +202,7 @@ Se elige `bs-sip-toh-payments` porque:
 - Implementa todos los patrones clave: idempotency, distributed lock, outbox, OTP, multi-source payment
 - Sirve como referencia para los demas MS de capa Negocio
 
-```mermaid
+::: mermaid
 graph TB
     subgraph external ["Externos"]
         APP["📱 App SIP"] --> APIGEE["🌐 Apigee"]
@@ -212,35 +212,35 @@ graph TB
 
         subgraph api ["📥 API Layer"]
             direction LR
-            CTRL_PAY["PaymentControllers<br/><i>POST /debit-card<br/>POST /ahorramas<br/>POST /external-debit</i>"]
-            CTRL_QUERY["QueryControllers<br/><i>GET /accounts<br/>GET /confirmations/{id}<br/>POST /validations/next-step</i>"]
+            CTRL_PAY["PaymentControllers - <i>POST /debit-card - POST /ahorramas - POST /external-debit</i>"]
+            CTRL_QUERY["QueryControllers - <i>GET /accounts - GET /confirmations/{id} - POST /validations/next-step</i>"]
         end
 
         subgraph patterns ["🔧 Cross-Cutting"]
             direction LR
-            IDEMP["IdempotencyFilter<br/><i>X-Idempotency-Key · TTL 24h</i>"]
-            LOCK["DistributedLock<br/><i>Redis SETNX · TTL 30s</i>"]
-            TIMEOUT["@EndpointTimeout<br/><i>Tier 3: 10s / Tier 2: 5s</i>"]
+            IDEMP["IdempotencyFilter - <i>X-Idempotency-Key · TTL 24h</i>"]
+            LOCK["DistributedLock - <i>Redis SETNX · TTL 30s</i>"]
+            TIMEOUT["@EndpointTimeout - <i>Tier 3: 10s / Tier 2: 5s</i>"]
         end
 
         subgraph service ["⚙️ Service Layer"]
-            PAY_SVC["PaymentService<br/><i>validar → lock → OTP<br/>→ ejecutar → persist → notify</i>"]
+            PAY_SVC["PaymentService - <i>validar → lock → OTP - → ejecutar → persist → notify</i>"]
             VAL_SVC["ValidationService"]
             ACC_SVC["AccountService"]
         end
 
         subgraph clients ["🔗 Core Service Clients"]
             direction LR
-            CORE_ACC["CoreAccountClient<br/><i>→ us-core-account</i>"]
-            CORE_OPS["CoreOperationClient<br/><i>→ us-core-operation</i>"]
-            CORE_USER["CoreUserClient<br/><i>→ us-core-user (OTP)</i>"]
-            CORE_NOTIF["NotificationClient<br/><i>→ us-component-notification</i>"]
+            CORE_ACC["CoreAccountClient - <i>→ us-core-account</i>"]
+            CORE_OPS["CoreOperationClient - <i>→ us-core-operation</i>"]
+            CORE_USER["CoreUserClient - <i>→ us-core-user (OTP)</i>"]
+            CORE_NOTIF["NotificationClient - <i>→ us-component-notification</i>"]
         end
 
         subgraph persistence ["💾 Persistence"]
             direction LR
-            MONGO_REPO["PaymentRepository<br/><i>payment_transactions<br/>idempotency_keys</i>"]
-            OUTBOX_REPO["OutboxRepository<br/><i>outbox_events<br/>→ Change Stream → Pub/Sub</i>"]
+            MONGO_REPO["PaymentRepository - <i>payment_transactions - idempotency_keys</i>"]
+            OUTBOX_REPO["OutboxRepository - <i>outbox_events - → Change Stream → Pub/Sub</i>"]
         end
 
     end
@@ -283,7 +283,7 @@ graph TB
     style PAY_SVC fill:#339af0,stroke:#1c7ed6,color:#fff
     style IDEMP fill:#51cf66,stroke:#2f9e44,color:#fff
     style LOCK fill:#fcc419,stroke:#f59f00,color:#000
-```
+:::
 
 > **Nota:** "CB" = CircuitBreaker (Resilience4j, failureRate: 50%, waitDuration: 30s) aplicado per-client a core services criticos.
 
@@ -317,7 +317,7 @@ graph TB
 
 > Descompone el componente central (PaymentService) mostrando la orquestacion interna del flujo de pago.
 
-```mermaid
+::: mermaid
 classDiagram
     class PaymentService {
         -CoreAccountClient accountClient
@@ -407,38 +407,38 @@ classDiagram
     PaymentService --> DomainEvent : publica
     PaymentService ..> PaymentRequest : recibe
     PaymentService ..> PaymentResponse : retorna
-```
+:::
 
 ### Flujo interno de `orchestratePayment()`
 
-```mermaid
+::: mermaid
 flowchart TD
-    START([Request recibido]) --> IDEMP{Idempotency Key<br/>existe?}
+    START([Request recibido]) --> IDEMP{Idempotency Key - existe?}
 
     IDEMP -->|Si: procesado| RETURN_CACHED[Retornar respuesta cacheada]
-    IDEMP -->|No: nuevo| LOCK[Acquire distributed lock<br/>lock:payment:{userId}]
+    IDEMP -->|No: nuevo| LOCK[Acquire distributed lock - lock:payment:{userId}]
 
-    LOCK --> LOCK_OK{Lock<br/>adquirido?}
+    LOCK --> LOCK_OK{Lock - adquirido?}
     LOCK_OK -->|No| ERROR_LOCK[429 — Pago en proceso]
-    LOCK_OK -->|Si| VALIDATE_OTP[Validar OTP<br/>via CoreUserClient]
+    LOCK_OK -->|Si| VALIDATE_OTP[Validar OTP - via CoreUserClient]
 
-    VALIDATE_OTP --> OTP_OK{OTP<br/>valido?}
+    VALIDATE_OTP --> OTP_OK{OTP - valido?}
     OTP_OK -->|No| RELEASE_ERR[Release lock] --> ERROR_OTP[401 — OTP invalido]
-    OTP_OK -->|Si| EXECUTE[Ejecutar pago<br/>via CoreAccountClient]
+    OTP_OK -->|Si| EXECUTE[Ejecutar pago - via CoreAccountClient]
 
-    EXECUTE --> EXEC_OK{Pago<br/>exitoso?}
+    EXECUTE --> EXEC_OK{Pago - exitoso?}
     EXEC_OK -->|No| RELEASE_FAIL[Release lock] --> ERROR_PAY[500 — Error de pago]
     EXEC_OK -->|Si| PERSIST
 
     subgraph tx ["MongoDB ACID Transaction"]
         PERSIST[INSERT payment_transaction]
-        PERSIST --> PERSIST_IDEMP[INSERT idempotency_key<br/>TTL 24h]
-        PERSIST_IDEMP --> PERSIST_OUTBOX[INSERT outbox_event<br/>PaymentCompleted]
+        PERSIST --> PERSIST_IDEMP[INSERT idempotency_key - TTL 24h]
+        PERSIST_IDEMP --> PERSIST_OUTBOX[INSERT outbox_event - PaymentCompleted]
         PERSIST_OUTBOX --> COMMIT[COMMIT]
     end
 
     COMMIT --> RELEASE[Release distributed lock]
-    RELEASE --> NOTIFY[Send notification<br/>via NotificationClient]
+    RELEASE --> NOTIFY[Send notification - via NotificationClient]
     NOTIFY --> RESPONSE([200 OK — PaymentResponse])
 
     style tx fill:#e8f5e9,stroke:#2e7d32
@@ -447,7 +447,7 @@ flowchart TD
     style VALIDATE_OTP fill:#339af0,stroke:#1c7ed6,color:#fff
     style EXECUTE fill:#339af0,stroke:#1c7ed6,color:#fff
     style PERSIST fill:#00684a,stroke:#004d40,color:#fff
-```
+:::
 
 ---
 
@@ -455,7 +455,7 @@ flowchart TD
 
 > Vista de despliegue en la infraestructura GCP con Kubernetes, mostrando como se distribuyen los 15 MS.
 
-```mermaid
+::: mermaid
 graph TB
     subgraph internet ["🌐 Internet"]
         USER["👤 Usuarios App SIP"]
@@ -472,37 +472,37 @@ graph TB
             end
 
             subgraph ns_journey ["Namespace: sip-journey"]
-                DISP_D["dispatcher<br/><i>2-5 replicas</i>"]
+                DISP_D["dispatcher - <i>2-5 replicas</i>"]
             end
 
             subgraph ns_product ["Namespace: sip-product (8 MS)"]
                 direction LR
-                HOME_D["home<br/><i>3-10</i>"]
-                EECC_D["eecc<br/><i>2-6</i>"]
-                CAMP_D["campaigns<br/><i>3-10</i>"]
-                INST_D["installments<br/><i>2-6</i>"]
-                CC_D["cash-credit<br/><i>2-6</i>"]
-                CA_D["cash-advance<br/><i>2-4</i>"]
-                DF_D["defer<br/><i>2-4</i>"]
-                CL_D["credit-line<br/><i>2-4</i>"]
+                HOME_D["home - <i>3-10</i>"]
+                EECC_D["eecc - <i>2-6</i>"]
+                CAMP_D["campaigns - <i>3-10</i>"]
+                INST_D["installments - <i>2-6</i>"]
+                CC_D["cash-credit - <i>2-6</i>"]
+                CA_D["cash-advance - <i>2-4</i>"]
+                DF_D["defer - <i>2-4</i>"]
+                CL_D["credit-line - <i>2-4</i>"]
             end
 
             subgraph ns_business ["Namespace: sip-business (6 MS)"]
                 direction LR
-                PAY_D["payments<br/><i>3-8</i>"]
-                PREQ_D["product-requests<br/><i>2-6</i>"]
-                ACT_D["activation<br/><i>2-4</i>"]
-                PIN_D["card-change-pin<br/><i>2-4</i>"]
-                CFG_D["card-config<br/><i>2-4</i>"]
-                CVV_D["card-cvv-data<br/><i>2-4 (PCI)</i>"]
+                PAY_D["payments - <i>3-8</i>"]
+                PREQ_D["product-requests - <i>2-6</i>"]
+                ACT_D["activation - <i>2-4</i>"]
+                PIN_D["card-change-pin - <i>2-4</i>"]
+                CFG_D["card-config - <i>2-4</i>"]
+                CVV_D["card-cvv-data - <i>2-4 (PCI)</i>"]
             end
 
         end
 
         subgraph data_layer ["Data Layer (Managed Services)"]
             direction LR
-            MONGO_RS[("MongoDB Replica Set<br/><i>3 nodos · 14 dbs</i>")]
-            REDIS_C[("Redis Cluster 7.x<br/><i>6 nodos</i>")]
+            MONGO_RS[("MongoDB Replica Set - <i>3 nodos · 14 dbs</i>")]
+            REDIS_C[("Redis Cluster 7.x - <i>6 nodos</i>")]
             PUBSUB["GCP Pub/Sub"]
         end
 
@@ -522,7 +522,7 @@ graph TB
     style ns_business fill:#d0ebff,stroke:#339af0
     style MONGO_RS fill:#00684a,stroke:#004d40,color:#fff
     style REDIS_C fill:#ff6b6b,stroke:#e03131,color:#fff
-```
+:::
 
 > **Nota:** Labels muestran nombre corto + rango de replicas. Nombre completo: `pd-sip-toh-{nombre}` / `bs-sip-toh-{nombre}`. Ver tabla de recursos detallada abajo.
 > **Conectividad implícita:** Todos los MS conectan a MongoDB (DB propia), Redis (cache/locks), y Core Services. Solo se muestran las conexiones de routing (dispatcher→namespaces) y la relacion clave OTP (product-requests→sub-productos).
@@ -587,16 +587,16 @@ spec:
 
 ### Seguridad por Zona (PCI)
 
-```mermaid
+::: mermaid
 graph TB
     subgraph pci_zone ["🔒 PCI-DSS Zone"]
-        CVV_POD["bs-sip-toh-card-cvv-data<br/><i>Pod con:<br/>- PodSecurityPolicy strict<br/>- No volume mounts<br/>- Read-only filesystem<br/>- Non-root user</i>"]
-        PIN_POD["bs-sip-toh-card-change-pin<br/><i>Pod con mismos controles PCI</i>"]
-        MONGO_PCI[("sip_card_cvv<br/><i>MongoDB con:<br/>Encryption at-rest (KMIP)<br/>TLS 1.3<br/>Audit log habilitado</i>")]
+        CVV_POD["bs-sip-toh-card-cvv-data - <i>Pod con: - - PodSecurityPolicy strict - - No volume mounts - - Read-only filesystem - - Non-root user</i>"]
+        PIN_POD["bs-sip-toh-card-change-pin - <i>Pod con mismos controles PCI</i>"]
+        MONGO_PCI[("sip_card_cvv - <i>MongoDB con: - Encryption at-rest (KMIP) - TLS 1.3 - Audit log habilitado</i>")]
     end
 
     subgraph standard_zone ["Standard Zone"]
-        OTHER["Otros 13 MS<br/><i>Controles estandar</i>"]
+        OTHER["Otros 13 MS - <i>Controles estandar</i>"]
     end
 
     CVV_POD --> MONGO_PCI
@@ -605,7 +605,7 @@ graph TB
     style pci_zone fill:#fff0f0,stroke:#e03131
     style CVV_POD fill:#ff6b6b,stroke:#e03131,color:#fff
     style PIN_POD fill:#ff6b6b,stroke:#e03131,color:#fff
-```
+:::
 
 ---
 

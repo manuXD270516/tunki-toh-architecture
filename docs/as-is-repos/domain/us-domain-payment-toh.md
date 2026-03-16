@@ -205,35 +205,35 @@ pe.indigital.tunki.domain.payment/
 
 ### 4.1 Flujo General de Integraciones
 
-```mermaid
+::: mermaid
 graph TB
     subgraph "Capa UX"
-        UX_PAY["us-ux-payment-toh<br/>(BFF Pagos)"]
+        UX_PAY["us-ux-payment-toh - (BFF Pagos)"]
     end
 
     subgraph "us-domain-payment-toh"
-        PC["PaymentController<br/>6 endpoints"]
-        PVC["PaymentValidationController<br/>1 endpoint"]
-        PS["PaymentServiceImpl<br/>Orquestador principal"]
-        PVS["PaymentValidationServiceImpl<br/>Logica next-step"]
-        CAS["CoreAccountServiceImpl<br/>Consulta cuentas"]
-        BR["BuildRequest<br/>Construccion requests FOH"]
+        PC["PaymentController - 6 endpoints"]
+        PVC["PaymentValidationController - 1 endpoint"]
+        PS["PaymentServiceImpl - Orquestador principal"]
+        PVS["PaymentValidationServiceImpl - Logica next-step"]
+        CAS["CoreAccountServiceImpl - Consulta cuentas"]
+        BR["BuildRequest - Construccion requests FOH"]
     end
 
     subgraph "Repositorios"
-        PR["PaymentRepositoryImpl<br/>5 operaciones FOH"]
-        AR["AhorramasAccountRepositoryImpl<br/>Balance + detalle"]
-        OR["OhpayAccountRepositoryImpl<br/>Balance OhPay"]
-        CR["CoreAccountRepositoryImpl<br/>Cuentas habilitadas"]
-        PER["OhpayProcessorEntityAccountRepositoryImpl<br/>Detalle procesador"]
+        PR["PaymentRepositoryImpl - 5 operaciones FOH"]
+        AR["AhorramasAccountRepositoryImpl - Balance + detalle"]
+        OR["OhpayAccountRepositoryImpl - Balance OhPay"]
+        CR["CoreAccountRepositoryImpl - Cuentas habilitadas"]
+        PER["OhpayProcessorEntityAccountRepositoryImpl - Detalle procesador"]
     end
 
     subgraph "Servicios Externos"
-        FOH["FOH API<br/>apis.tarjetaoh.com.pe<br/>/pasarelapagos/v1/*"]
-        BS_AH["us-bs-ahorramas-service<br/>10.104.13.39:8080"]
-        BS_OH["us-bs-ohpay-service<br/>10.104.6.155:8080"]
-        CORE["us-core-account-service<br/>10.104.11.137:8080"]
-        PROC["us-gateway-processor-entity<br/>10.104.3.29:8080"]
+        FOH["FOH API - apis.tarjetaoh.com.pe - /pasarelapagos/v1/*"]
+        BS_AH["us-bs-ahorramas-service - 10.104.13.39:8080"]
+        BS_OH["us-bs-ohpay-service - 10.104.6.155:8080"]
+        CORE["us-core-account-service - 10.104.11.137:8080"]
+        PROC["us-gateway-processor-entity - 10.104.3.29:8080"]
     end
 
     UX_PAY --> PC & PVC
@@ -258,11 +258,11 @@ graph TB
     style BS_OH fill:#69db7c,stroke:#2b8a3e,color:#000
     style CORE fill:#da77f2,stroke:#9c36b5,color:#fff
     style PROC fill:#da77f2,stroke:#9c36b5,color:#fff
-```
+:::
 
 ### 4.2 Flujo de Pago con OhPay (Caso mas Complejo)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant UX as us-ux-payment-toh
     participant DOM as us-domain-payment-toh
@@ -272,15 +272,15 @@ sequenceDiagram
     participant PROC as us-gw-processor-entity
 
     UX->>DOM: POST /domain/payment/toh/v2/ohpay
-    Note over DOM: Headers: X-User-Id, X-Auth-FOH,<br/>X-Transactional-Id, X-App-Config
+    Note over DOM: Headers: X-User-Id, X-Auth-FOH, - X-Transactional-Id, X-App-Config
 
     DOM->>FOH: GET /pasarelapagos/v1/detalle-pago/1
     FOH-->>DOM: PaymentDetail (deuda, montos, ITF)
 
-    Note over DOM: Validaciones:<br/>1. adjustAmountByPaymentType<br/>2. validateMaxAmountPayment<br/>3. adjustCommandAmountWithItf
+    Note over DOM: Validaciones: - 1. adjustAmountByPaymentType - 2. validateMaxAmountPayment - 3. adjustCommandAmountWithItf
 
     DOM->>FOH: POST /pasarelapagos/v1/pago-ohpay
-    Note over FOH: {codigoTipoProducto: 1,<br/>monto: X, codigoTipoPago: Y}
+    Note over FOH: {codigoTipoProducto: 1, - monto: X, codigoTipoPago: Y}
     FOH-->>DOM: PaymentCreditCardFohResponse
 
     alt code == 329 (Pago fallido)
@@ -292,11 +292,11 @@ sequenceDiagram
     else code == 0 (Exito)
         DOM-->>UX: PaymentCreditCardResponse (email, name, txAmount, txDate, txNumber)
     end
-```
+:::
 
 ### 4.3 Flujo de Consulta de Metodos de Pago
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant UX as us-ux-payment-toh
     participant DOM as us-domain-payment-toh
@@ -321,7 +321,7 @@ sequenceDiagram
         DOM->>PROC: GET /bbr/processor/customer/{extPersonalId}/account/{extAccountId}
         PROC-->>DOM: OhpayProcessorEntityAccountResponse (statusCode)
 
-        Note over DOM: OhpayAccountStatus: ACTIVE(01),<br/>TEMPORARY_BLOCK(02), PERMANENT_BLOCK(03)
+        Note over DOM: OhpayAccountStatus: ACTIVE(01), - TEMPORARY_BLOCK(02), PERMANENT_BLOCK(03)
     else No existe
         Note over DOM: Default method: isActive=false, balance=0
     end
@@ -333,13 +333,13 @@ sequenceDiagram
         DOM->>BSAH: GET /account/details
         BSAH-->>DOM: AhorramasAccountDetailResponse (status)
 
-        Note over DOM: AhorramasAccountStatus: ACTIVE,<br/>BLOCKED, CLOSED, UNKNOWN
+        Note over DOM: AhorramasAccountStatus: ACTIVE, - BLOCKED, CLOSED, UNKNOWN
     else No existe
         Note over DOM: Default method: isActive=false, balance=0
     end
 
     DOM-->>UX: PaymentMethodResponse {methods: [OhPay, Ahorramas]}
-```
+:::
 
 ---
 

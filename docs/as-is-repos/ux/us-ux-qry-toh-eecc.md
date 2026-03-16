@@ -145,7 +145,7 @@ El servicio implementa una variante simplificada de arquitectura hexagonal:
 
 ### Flujo Principal (v1 - con transformacion UX)
 
-```mermaid
+::: mermaid
 sequenceDiagram
     participant App as App Movil
     participant Apigee as Apigee Gateway
@@ -186,11 +186,11 @@ sequenceDiagram
 
     UX-->>Apigee: Respuesta UX formateada
     Apigee-->>App: JSON con datos listos para renderizar
-```
+:::
 
 ### Flujo Detalle Consolidado (Strategy Pattern)
 
-```mermaid
+::: mermaid
 flowchart TD
     REQ[GET /{statementId}/consolidated-details?type=X] --> CTRL[CardStatementController]
     CTRL --> SVC[CardStatementServiceImpl.getDetailsByType]
@@ -216,7 +216,7 @@ flowchart TD
 
     GW --> PARSER[CardStatementParser]
     PARSER --> RESP["ConsolidatedDetailsResponse&lt;T&gt;"]
-```
+:::
 
 ---
 

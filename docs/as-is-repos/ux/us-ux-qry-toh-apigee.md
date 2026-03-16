@@ -109,7 +109,7 @@ pe.indigital.tunki.ux/
 
 ## 4. Diagrama de Flujo en el Ecosistema
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "us-ux-qry-toh: Hub de Lectura → Fragmentacion v3"
         T["GET /transactions"] --> PROD["🟠 ux-product"]
@@ -127,9 +127,9 @@ graph LR
     style CUOTAS fill:#339af0,color:#fff
     style MX fill:#b197fc,color:#fff
     style DF fill:#b197fc,color:#fff
-```
+:::
 
-```mermaid
+::: mermaid
 sequenceDiagram
     autonumber
     participant App as 📱 App
@@ -157,7 +157,7 @@ sequenceDiagram
     QRY-->>App: UX format (transformado)
 
     Note over App,FOH: 4 hops | Read-heavy | Sin VT!
-```
+:::
 
 ---
 
@@ -273,22 +273,22 @@ Un unico controller (`V0Controller`) consolida todos los endpoints legacy como p
 
 ### 10.1 Fragmentacion en 5 Microservicios
 
-```mermaid
+::: mermaid
 graph TB
-    QRY["us-ux-qry-toh-apigee<br/><b>21 endpoints | 8 features</b>"]
+    QRY["us-ux-qry-toh-apigee - 21 endpoints | 8 features"]
 
     subgraph producto ["🟠 Producto (2 MS)"]
-        P1["ux-product<br/>transactions, campaigns, bank,<br/>review-card, campaign-amounts → 7 ep"]
-        P2["ux-card-config<br/>config → 1 ep"]
+        P1["ux-product - transactions, campaigns, bank, - review-card, campaign-amounts → 7 ep"]
+        P2["ux-card-config - config → 1 ep"]
     end
 
     subgraph negocio ["🔵 Negocio (1 MS)"]
-        B1["ux-installments<br/>installment-plans, quota → 2 ep"]
+        B1["ux-installments - installment-plans, quota → 2 ep"]
     end
 
     subgraph subproducto ["🟣 Sub-Producto (2 MS)"]
-        S1["ux-maxicash<br/>available-amounts, insurance → 2 ep"]
-        S2["ux-defer<br/>simulation → 1 ep"]
+        S1["ux-maxicash - available-amounts, insurance → 2 ep"]
+        S2["ux-defer - simulation → 1 ep"]
     end
 
     QRY -->|"7 endpoints"| P1
@@ -303,7 +303,7 @@ graph TB
     style B1 fill:#339af0,stroke:#1c7ed6,color:#fff
     style S1 fill:#b197fc,stroke:#7950f2,color:#fff
     style S2 fill:#b197fc,stroke:#7950f2,color:#fff
-```
+:::
 
 ### 10.2 Que se Elimina
 - **5 endpoints v0** legacy (migrados a v1)

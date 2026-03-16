@@ -131,42 +131,42 @@ src/main/java/pe/indigital/tunki/domian/us_domain_operations_toh/    <-- TYPO: "
 
 ### 4.1 Secuencia Principal: Cambio de PIN
 
-```mermaid
+::: mermaid
 sequenceDiagram
-    participant UX as us-ux-operations-toh<br/>(Capa UX)
-    participant DOM as us-domain-operations-toh<br/>(Este servicio)
-    participant FOH as FOH API<br/>(Financiera OH)
+    participant UX as us-ux-operations-toh - (Capa UX)
+    participant DOM as us-domain-operations-toh - (Este servicio)
+    participant FOH as FOH API - (Financiera OH)
 
-    UX->>DOM: POST /domain/operation/toh/v1/pin/change<br/>{otpId, pin}
+    UX->>DOM: POST /domain/operation/toh/v1/pin/change - {otpId, pin}
 
-    Note over DOM: 1. RequestHeaderInterceptor<br/>captura headers en MDC
+    Note over DOM: 1. RequestHeaderInterceptor - captura headers en MDC
 
     Note over DOM: 2. PinServiceImpl.pinChange()
 
-    DOM->>DOM: ObfuscateJWT.execute({otpId})<br/>Firma otpId como JWT con RSA private key
+    DOM->>DOM: ObfuscateJWT.execute({otpId}) - Firma otpId como JWT con RSA private key
 
-    DOM->>DOM: PinChangeParser.toPinChangeFohRequest()<br/>Crea EncryptBodyRequest{dataEncode: pin}
+    DOM->>DOM: PinChangeParser.toPinChangeFohRequest() - Crea EncryptBodyRequest{dataEncode: pin}
 
-    DOM->>DOM: Encrypter.encrypt(encryptBodyRequest)<br/>AES_CBC_PKCS5 + RSA_ECB_PKCS1<br/>Encripta campo "dataEncode" (PIN)
+    DOM->>DOM: Encrypter.encrypt(encryptBodyRequest) - AES_CBC_PKCS5 + RSA_ECB_PKCS1 - Encripta campo "dataEncode" (PIN)
 
     Note over DOM: 3. PinRepositoryImpl.pinChange()
 
-    DOM->>DOM: BuildRequest.execute()<br/>Construye SipCardHttpRequest con<br/>headers propagados + Authorization Bearer
+    DOM->>DOM: BuildRequest.execute() - Construye SipCardHttpRequest con - headers propagados + Authorization Bearer
 
-    DOM->>FOH: POST /tarjetas/v1/configuracion/resetearPin<br/>{jwt, encriptRequestBody: {tokenEncode, dataEncode}}
+    DOM->>FOH: POST /tarjetas/v1/configuracion/resetearPin - {jwt, encriptRequestBody: {tokenEncode, dataEncode}}
 
     FOH-->>DOM: {codigo: 0, mensaje: "OK"}
 
-    Note over DOM: @FohResponseValidate<br/>Valida respuesta FOH
+    Note over DOM: @FohResponseValidate - Valida respuesta FOH
 
-    DOM->>DOM: PinChangeParser.toPinChangeResponse()<br/>Mapea {codigo->code, mensaje->message}
+    DOM->>DOM: PinChangeParser.toPinChangeResponse() - Mapea {codigo->code, mensaje->message}
 
     DOM-->>UX: {code: 0, message: "OK"}
-```
+:::
 
 ### 4.2 Flujo de Encriptacion (Detalle)
 
-```mermaid
+::: mermaid
 flowchart TB
     subgraph "Entrada"
         PIN["pin (texto plano)"]
@@ -174,13 +174,13 @@ flowchart TB
     end
 
     subgraph "Transformacion Criptografica"
-        JWT["ObfuscateJWT<br/>RSA Private Key<br/>otpId -> JWT firmado"]
-        AES["SymmetricEncryption<br/>AES_CBC_PKCS5PADDING<br/>pin -> dataEncode (cifrado)"]
-        RSA["AsymmetricEncryption<br/>RSA_ECB_PKCS1PADDING<br/>Genera tokenEncode"]
+        JWT["ObfuscateJWT - RSA Private Key - otpId -> JWT firmado"]
+        AES["SymmetricEncryption - AES_CBC_PKCS5PADDING - pin -> dataEncode (cifrado)"]
+        RSA["AsymmetricEncryption - RSA_ECB_PKCS1PADDING - Genera tokenEncode"]
     end
 
     subgraph "Salida a FOH"
-        REQ["PinChangeFohEncryptRequest<br/>{jwt, encriptRequestBody:<br/>{tokenEncode, dataEncode}}"]
+        REQ["PinChangeFohEncryptRequest - {jwt, encriptRequestBody: - {tokenEncode, dataEncode}}"]
     end
 
     OTP --> JWT
@@ -192,7 +192,7 @@ flowchart TB
     style JWT fill:#ff6b6b,color:#fff
     style AES fill:#339af0,color:#fff
     style RSA fill:#339af0,color:#fff
-```
+:::
 
 ---
 
@@ -306,10 +306,10 @@ Los siguientes headers son propagados por `RequestHeaderInterceptor` y usados po
 
 ### 7.1 Mapa de Integraciones
 
-```mermaid
+::: mermaid
 graph LR
     subgraph "Upstream (quien lo llama)"
-        UX["us-ux-operations-toh<br/>(Capa UX)"]
+        UX["us-ux-operations-toh - (Capa UX)"]
     end
 
     subgraph "us-domain-operations-toh"
@@ -319,7 +319,7 @@ graph LR
     end
 
     subgraph "Downstream (a quien llama)"
-        FOH["FOH API<br/>apis-saas-qas.financieraoh.local"]
+        FOH["FOH API - apis-saas-qas.financieraoh.local"]
     end
 
     UX -->|POST /domain/operation/toh/v1/pin/change| CTRL
@@ -329,7 +329,7 @@ graph LR
 
     style FOH fill:#ff6b6b,color:#fff
     style UX fill:#339af0,color:#fff
-```
+:::
 
 ### 7.2 Detalle de Integraciones
 
