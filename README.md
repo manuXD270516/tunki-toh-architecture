@@ -27,13 +27,11 @@
 | 7 | [`technical-guide-as-is.md`](docs/technical-guide-as-is.md) | Analisis detallado de los 18 repos existentes | 2,251+ |
 | 8 | [`as-is-repos/README.md`](docs/as-is-repos/README.md) | Indice de 18 docs per-repo (version antigua) | 235 |
 
-### Documentos de Referencia (Historicos)
+### Documentos de Referencia
 
 | Documento | Descripcion |
 |-----------|-------------|
-| [`migration-proposal-v2.md`](docs/migration-proposal-v2.md) | Propuesta v2 (19→7 MS) — referencia para schemas MongoDB, Outbox |
-| [`migration-proposal-toh.md`](docs/migration-proposal-toh.md) | Propuesta v1 (19→4 MS) — historico |
-| [`migration-high-level.md`](docs/migration-high-level.md) | Vision ejecutiva v1 con justificacion tecnica |
+| [`migration-high-level.md`](docs/migration-high-level.md) | Vision ejecutiva con justificacion tecnica |
 
 ## Estructura del Repositorio
 
@@ -48,9 +46,7 @@ tunki-toh-architecture/
 │   ├── risk-matrix-v3.md              ← Matriz de riesgos
 │   ├── presentation-guide-lt.md       ← Guia de presentacion LT
 │   ├── technical-guide-as-is.md       ← Guia tecnica AS-IS
-│   ├── migration-high-level.md        ← Vision ejecutiva (historico)
-│   ├── migration-proposal-v2.md       ← Propuesta v2 (referencia)
-│   ├── migration-proposal-toh.md      ← Propuesta v1 (historico)
+│   ├── migration-high-level.md        ← Vision ejecutiva
 │   ├── convention-ux-bs-pr.md         ← Referencia de convencion UX-BS-PR
 │   ├── as-is-repos/                   ← 18 docs per-repo (version antigua AS-IS)
 │   │   ├── README.md                  ← Indice de repos AS-IS

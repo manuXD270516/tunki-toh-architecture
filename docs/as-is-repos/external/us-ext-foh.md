@@ -365,4 +365,4 @@ graph TB
 |-----------|--------|
 | Guia Tecnica AS-IS | [technical-guide-as-is.md](../../technical-guide-as-is.md) — Seccion 5.4.1 |
 | Propuesta Migracion v3 | [migration-proposal-v3.md](../../migration-proposal-v3.md) |
-| Propuesta v2 (Outbox pattern) | [migration-proposal-v2.md](../../migration-proposal-v2.md) — Secciones 5-7 |
+| Outbox pattern / MongoDB | [implementation-guide.md](../../implementation-guide.md), [mongodb-schemas.md](../../mongodb-schemas.md) |

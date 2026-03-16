@@ -1449,7 +1449,7 @@ graph LR
 | **Encryption** | RSA+AES (sip-encrypt-util) — bs-sip-toh-card-cvv-data, bs-sip-toh-card-change-pin |
 | **Shared Libs** | `sip-encrypt-util`, `sip-exception-handler` |
 
-> Para detalle de MongoDB schemas, Outbox pattern y propuestas de reactividad, ver **`migration-proposal-v2.md`** secciones 5, 6, 7.
+> Para detalle de MongoDB schemas, Outbox pattern y propuestas de reactividad, ver **`mongodb-schemas.md`** e **`implementation-guide.md`**.
 
 ---
 

@@ -585,7 +585,7 @@ v3 (1 capa, integracion directa, 2 endpoints):
 |-----------|-------------------|------|
 | Technical Guide AS-IS | 5.1.4 (identidad), 7 (patrones), 8 (deuda tecnica) | `docs/architecture/technical-guide-as-is.md` |
 | Migration Proposal v3 | 5.4 (ux-pin), Timeline Phase 2 | `docs/architecture/migration-proposal-v3.md` |
-| Migration Proposal v2 | MongoDB schemas, Outbox pattern | `docs/architecture/migration-proposal-v2.md` |
+| MongoDB Schemas | Collections, indices, Outbox pattern | `docs/mongodb-schemas.md` |
 
 ### Repositorios Relacionados
 

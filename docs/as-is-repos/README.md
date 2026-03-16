@@ -228,9 +228,9 @@ mindmap
 
 | Documento | Descripcion | Ruta |
 |-----------|-------------|------|
-| Propuesta v2 | Referencia para schemas MongoDB, patron Outbox, reactividad | [`migration-proposal-v2.md`](../migration-proposal-v2.md) |
-| Propuesta v1 | Propuesta original 19→4 MS (historico) | [`migration-proposal-toh.md`](../migration-proposal-toh.md) |
-| Vision de Alto Nivel | Resumen ejecutivo v1 con justificacion tecnica | [`migration-high-level.md`](../migration-high-level.md) |
+| MongoDB Schemas | Collections, indices, Change Streams, migracion | [`mongodb-schemas.md`](../mongodb-schemas.md) |
+| Implementation Guide | Patrones de codigo, Outbox, scaffolding | [`implementation-guide.md`](../implementation-guide.md) |
+| Vision de Alto Nivel | Resumen ejecutivo con justificacion tecnica | [`migration-high-level.md`](../migration-high-level.md) |
 
 ---
 

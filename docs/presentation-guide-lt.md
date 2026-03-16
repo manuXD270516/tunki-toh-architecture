@@ -1185,8 +1185,6 @@ R: Canary deployment con traffic split. Si error_rate > 0.5%, rollback automatic
 | **Per-repo docs** | 18 documentos individuales por repositorio | [`as-is-repos/README.md`](as-is-repos/README.md) |
 | **Implementation Guide** | Patrones de codigo, scaffolding, shared libs | [`implementation-guide.md`](implementation-guide.md) |
 | **MongoDB Schemas** | Collections, indices, Change Streams, migracion | [`mongodb-schemas.md`](mongodb-schemas.md) |
-| **Propuesta v2 (referencia)** | MongoDB schemas, Outbox pattern, propuestas de reactividad | [`migration-proposal-v2.md`](migration-proposal-v2.md) |
-| **Propuesta v1 (historico)** | Propuesta original 19→4 MS | [`migration-proposal-toh.md`](migration-proposal-toh.md) |
 
 ---
 

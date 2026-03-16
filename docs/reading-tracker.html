@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tunki TOH — Reading Tracker (AS-IS Repos)</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            padding: 2rem;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        header {
+            text-align: center;
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 1.6rem;
+            color: #f8fafc;
+            margin-bottom: 0.25rem;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 0.9rem;
+        }
+
+        /* Stats bar */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .stat-card .label {
+            font-size: 0.75rem;
+            color: #94a3b8;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-top: 0.2rem;
+        }
+
+        .stat-card.completed .value { color: #4ade80; }
+        .stat-card.time .value { color: #fbbf24; font-size: 1.4rem; }
+        .stat-card.active .value { color: #f472b6; }
+
+        /* Progress bar */
+        .progress-wrapper {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+            font-size: 0.85rem;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background: #334155;
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #38bdf8, #4ade80);
+            border-radius: 5px;
+            transition: width 0.5s ease;
+        }
+
+        /* Phase groups */
+        .phase {
+            margin-bottom: 1.5rem;
+        }
+
+        .phase-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-bottom: 0.75rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #334155;
+        }
+
+        .phase-number {
+            background: #38bdf8;
+            color: #0f172a;
+            font-weight: 700;
+            font-size: 0.75rem;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 6px;
+        }
+
+        .phase-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #f8fafc;
+        }
+
+        .phase-badge {
+            margin-left: auto;
+            font-size: 0.7rem;
+            color: #64748b;
+            background: #1e293b;
+            padding: 0.2rem 0.6rem;
+            border-radius: 20px;
+            border: 1px solid #334155;
+        }
+
+        /* Doc items */
+        .doc-item {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            padding: 0.85rem 1rem;
+            margin-bottom: 0.5rem;
+            display: grid;
+            grid-template-columns: auto 1fr auto auto;
+            align-items: center;
+            gap: 0.75rem;
+            transition: all 0.2s ease;
+            cursor: default;
+        }
+
+        .doc-item:hover {
+            border-color: #475569;
+            background: #233044;
+        }
+
+        .doc-item.reading {
+            border-color: #f472b6;
+            background: #1e1b2e;
+            box-shadow: 0 0 12px rgba(244, 114, 182, 0.15);
+        }
+
+        .doc-item.done {
+            border-color: #4ade80;
+            background: #0f2a1b;
+            opacity: 0.75;
+        }
+
+        .doc-item.done:hover { opacity: 1; }
+
+        /* Checkbox */
+        .check-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            border: 2px solid #475569;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            flex-shrink: 0;
+        }
+
+        .check-btn:hover { border-color: #4ade80; }
+
+        .check-btn svg {
+            width: 14px;
+            height: 14px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+
+        .doc-item.done .check-btn {
+            background: #4ade80;
+            border-color: #4ade80;
+        }
+
+        .doc-item.done .check-btn svg { opacity: 1; }
+
+        /* Doc info */
+        .doc-info { min-width: 0; }
+
+        .doc-name {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #f1f5f9;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .doc-meta {
+            font-size: 0.75rem;
+            color: #64748b;
+            margin-top: 0.15rem;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .doc-meta span { display: flex; align-items: center; gap: 0.25rem; }
+
+        .layer-badge {
+            font-size: 0.65rem;
+            font-weight: 600;
+            padding: 0.15rem 0.5rem;
+            border-radius: 4px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .layer-ux { background: #1e3a5f; color: #7dd3fc; }
+        .layer-gateway { background: #3b1f4b; color: #d8b4fe; }
+        .layer-domain { background: #1a3a2a; color: #86efac; }
+        .layer-external { background: #3b1f1f; color: #fca5a5; }
+
+        /* Timer button */
+        .timer-area {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .timer-display {
+            font-family: 'Cascadia Code', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: #94a3b8;
+            min-width: 55px;
+            text-align: right;
+        }
+
+        .doc-item.reading .timer-display { color: #f472b6; }
+        .doc-item.done .timer-display { color: #4ade80; }
+
+        .play-btn {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            background: #334155;
+            color: #94a3b8;
+        }
+
+        .play-btn:hover { background: #475569; color: #f8fafc; }
+
+        .play-btn svg { width: 14px; height: 14px; }
+
+        .doc-item.reading .play-btn {
+            background: #f472b6;
+            color: #0f172a;
+        }
+
+        .doc-item.reading .play-btn:hover { background: #f9a8d4; }
+
+        /* Reset button */
+        .footer {
+            text-align: center;
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid #1e293b;
+        }
+
+        .reset-btn {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 0.5rem 1.5rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            transition: all 0.2s;
+        }
+
+        .reset-btn:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+        }
+
+        .footer-note {
+            margin-top: 0.75rem;
+            font-size: 0.7rem;
+            color: #475569;
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 1rem; }
+            .stats { grid-template-columns: repeat(2, 1fr); }
+            .doc-item { grid-template-columns: auto 1fr auto; }
+            .doc-meta { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Tunki TOH &mdash; AS-IS Repos Reading Tracker</h1>
+            <p>18 documentos tecnicos &middot; Orden recomendado de lectura</p>
+        </header>
+
+        <div class="stats">
+            <div class="stat-card completed">
+                <div class="value" id="stat-done">0</div>
+                <div class="label">Completados</div>
+            </div>
+            <div class="stat-card">
+                <div class="value" id="stat-pending">18</div>
+                <div class="label">Pendientes</div>
+            </div>
+            <div class="stat-card time">
+                <div class="value" id="stat-total-time">00:00:00</div>
+                <div class="label">Tiempo Total</div>
+            </div>
+            <div class="stat-card active">
+                <div class="value" id="stat-reading">--</div>
+                <div class="label">Leyendo</div>
+            </div>
+        </div>
+
+        <div class="progress-wrapper">
+            <div class="progress-header">
+                <span>Progreso de lectura</span>
+                <span id="progress-pct">0%</span>
+            </div>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+            </div>
+        </div>
+
+        <div id="phases-container"></div>
+
+        <div class="footer">
+            <button class="reset-btn" onclick="resetAll()">Reiniciar todo</button>
+            <p class="footer-note">Los datos se guardan en localStorage de tu navegador</p>
+        </div>
+    </div>
+
+    <script>
+        const DOCS = [
+            { phase: 1, title: "Flujo central (CQRS)", docs: [
+                { id: "cmd-apigee", name: "us-ux-cmd-toh-apigee", file: "ux/us-ux-cmd-toh-apigee.md", layer: "ux", endpoints: 26, complexity: "Muy Alta" },
+                { id: "qry-apigee", name: "us-ux-qry-toh-apigee", file: "ux/us-ux-qry-toh-apigee.md", layer: "ux", endpoints: 21, complexity: "Muy Alta" },
+            ]},
+            { phase: 2, title: "Gateways asociados", docs: [
+                { id: "gw-cmd", name: "us-gateway-cmd-toh", file: "gateway/us-gateway-cmd-toh.md", layer: "gateway", endpoints: 15, complexity: "Alta" },
+                { id: "gw-qry", name: "us-gateway-qry-toh", file: "gateway/us-gateway-qry-toh.md", layer: "gateway", endpoints: 14, complexity: "Alta" },
+                { id: "gw-auth", name: "us-gateway-auth-foh", file: "gateway/us-gateway-auth-foh.md", layer: "gateway", endpoints: 4, complexity: "Media" },
+            ]},
+            { phase: 3, title: "Dominios verticales (pares UX + Domain)", docs: [
+                { id: "ux-pay", name: "us-ux-payment-toh", file: "ux/us-ux-payment-toh.md", layer: "ux", endpoints: 7, complexity: "Alta" },
+                { id: "dm-pay", name: "us-domain-payment-toh", file: "domain/us-domain-payment-toh.md", layer: "domain", endpoints: 7, complexity: "Alta" },
+                { id: "ux-ops", name: "us-ux-operations-toh", file: "ux/us-ux-operations-toh.md", layer: "ux", endpoints: 1, complexity: "Media" },
+                { id: "dm-ops", name: "us-domain-operations-toh", file: "domain/us-domain-operations-toh.md", layer: "domain", endpoints: 1, complexity: "Media" },
+                { id: "ux-det", name: "us-ux-details-toh", file: "ux/us-ux-details-toh.md", layer: "ux", endpoints: 1, complexity: "Media" },
+                { id: "dm-det", name: "us-domain-details-toh", file: "domain/us-domain-details-toh.md", layer: "domain", endpoints: 1, complexity: "Media" },
+            ]},
+            { phase: 4, title: "Estado de Cuenta (regulado)", docs: [
+                { id: "ux-eecc", name: "us-ux-qry-toh-eecc", file: "ux/us-ux-qry-toh-eecc.md", layer: "ux", endpoints: 6, complexity: "Media" },
+                { id: "gw-eecc", name: "us-gateway-qry-toh-eecc", file: "gateway/us-gateway-qry-toh-eecc.md", layer: "gateway", endpoints: 11, complexity: "Media" },
+            ]},
+            { phase: 5, title: "Repos secundarios", docs: [
+                { id: "gw-qprod", name: "us-gateway-qproducts-toh", file: "gateway/us-gateway-qproducts-toh.md", layer: "gateway", endpoints: 2, complexity: "Baja" },
+                { id: "ux-aho", name: "us-ux-ahorroh", file: "ux/us-ux-ahorroh.md", layer: "ux", endpoints: 3, complexity: "Baja" },
+                { id: "gw-aho", name: "us-gateway-qry-ahorroh", file: "gateway/us-gateway-qry-ahorroh.md", layer: "gateway", endpoints: 3, complexity: "Baja" },
+            ]},
+            { phase: 6, title: "Legacy (mayor riesgo)", docs: [
+                { id: "ux-toh", name: "us-ux-toh", file: "ux/us-ux-toh.md", layer: "ux", endpoints: 5, complexity: "Alta" },
+                { id: "ext-foh", name: "us-ext-foh", file: "external/us-ext-foh.md", layer: "external", endpoints: 8, complexity: "Muy Alta" },
+            ]},
+        ];
+
+        const STORAGE_KEY = "tunki-reading-tracker";
+        const SVG_CHECK = `<svg viewBox="0 0 24 24" fill="none" stroke="#0f172a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`;
+        const SVG_PLAY = `<svg viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>`;
+        const SVG_PAUSE = `<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16"></rect><rect x="14" y="4" width="4" height="16"></rect></svg>`;
+
+        let state = loadState();
+        let activeTimer = null;
+        let timerInterval = null;
+
+        function loadState() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) return JSON.parse(saved);
+            } catch (e) {}
+            const s = {};
+            DOCS.forEach(phase => phase.docs.forEach(doc => {
+                s[doc.id] = { done: false, elapsed: 0, completedAt: null };
+            }));
+            return s;
+        }
+
+        function saveState() {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        }
+
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function formatShortTime(seconds) {
+            const m = Math.floor(seconds / 60);
+            const s = seconds % 60;
+            if (m > 0) return `${m}m ${s}s`;
+            return `${s}s`;
+        }
+
+        function getTotalDone() {
+            return Object.values(state).filter(s => s.done).length;
+        }
+
+        function getTotalTime() {
+            return Object.values(state).reduce((sum, s) => sum + s.elapsed, 0);
+        }
+
+        function updateStats() {
+            const done = getTotalDone();
+            const total = 18;
+            const pct = Math.round((done / total) * 100);
+
+            document.getElementById("stat-done").textContent = done;
+            document.getElementById("stat-pending").textContent = total - done;
+            document.getElementById("stat-total-time").textContent = formatTime(getTotalTime());
+            document.getElementById("progress-pct").textContent = `${pct}%`;
+            document.getElementById("progress-fill").style.width = `${pct}%`;
+
+            const readingEl = document.getElementById("stat-reading");
+            if (activeTimer) {
+                const doc = findDoc(activeTimer);
+                readingEl.textContent = doc ? doc.name.replace("us-", "").substring(0, 18) : "--";
+            } else {
+                readingEl.textContent = "--";
+            }
+        }
+
+        function findDoc(id) {
+            for (const phase of DOCS) {
+                const doc = phase.docs.find(d => d.id === id);
+                if (doc) return doc;
+            }
+            return null;
+        }
+
+        function toggleTimer(id) {
+            if (activeTimer === id) {
+                // Stop current
+                clearInterval(timerInterval);
+                timerInterval = null;
+                activeTimer = null;
+                document.querySelector(`[data-id="${id}"]`).classList.remove("reading");
+            } else {
+                // Stop previous if any
+                if (activeTimer) {
+                    clearInterval(timerInterval);
+                    document.querySelector(`[data-id="${activeTimer}"]`)?.classList.remove("reading");
+                }
+                // Start new
+                activeTimer = id;
+                document.querySelector(`[data-id="${id}"]`).classList.add("reading");
+                timerInterval = setInterval(() => {
+                    state[id].elapsed++;
+                    saveState();
+                    document.querySelector(`[data-id="${id}"] .timer-display`).textContent = formatTime(state[id].elapsed);
+                    updateStats();
+                }, 1000);
+            }
+            updatePlayButtons();
+            updateStats();
+        }
+
+        function toggleDone(id) {
+            state[id].done = !state[id].done;
+            state[id].completedAt = state[id].done ? new Date().toISOString() : null;
+
+            if (state[id].done && activeTimer === id) {
+                toggleTimer(id); // Stop timer
+            }
+
+            const el = document.querySelector(`[data-id="${id}"]`);
+            el.classList.toggle("done", state[id].done);
+
+            saveState();
+            updateStats();
+        }
+
+        function updatePlayButtons() {
+            document.querySelectorAll(".play-btn").forEach(btn => {
+                const id = btn.closest(".doc-item").dataset.id;
+                btn.innerHTML = (activeTimer === id) ? SVG_PAUSE : SVG_PLAY;
+            });
+        }
+
+        function render() {
+            const container = document.getElementById("phases-container");
+            container.innerHTML = "";
+
+            DOCS.forEach(phase => {
+                const phaseDone = phase.docs.filter(d => state[d.id]?.done).length;
+                const phaseEl = document.createElement("div");
+                phaseEl.className = "phase";
+                phaseEl.innerHTML = `
+                    <div class="phase-header">
+                        <span class="phase-number">${phase.phase}</span>
+                        <span class="phase-title">${phase.title}</span>
+                        <span class="phase-badge">${phaseDone}/${phase.docs.length}</span>
+                    </div>
+                `;
+
+                phase.docs.forEach(doc => {
+                    const s = state[doc.id] || { done: false, elapsed: 0 };
+                    const item = document.createElement("div");
+                    item.className = `doc-item${s.done ? " done" : ""}`;
+                    item.dataset.id = doc.id;
+
+                    item.innerHTML = `
+                        <button class="check-btn" onclick="toggleDone('${doc.id}')" title="Marcar como leido">${SVG_CHECK}</button>
+                        <div class="doc-info">
+                            <div class="doc-name">${doc.name}</div>
+                            <div class="doc-meta">
+                                <span class="layer-badge layer-${doc.layer}">${doc.layer}</span>
+                                <span>${doc.endpoints} ep</span>
+                                <span>${doc.complexity}</span>
+                                <span>${doc.file}</span>
+                            </div>
+                        </div>
+                        <div class="timer-area">
+                            <span class="timer-display">${formatTime(s.elapsed)}</span>
+                            <button class="play-btn" onclick="toggleTimer('${doc.id}')" title="Iniciar/pausar lectura">${SVG_PLAY}</button>
+                        </div>
+                    `;
+
+                    phaseEl.appendChild(item);
+                });
+
+                container.appendChild(phaseEl);
+            });
+
+            updateStats();
+        }
+
+        function resetAll() {
+            if (!confirm("Reiniciar todo el progreso y tiempos?")) return;
+            if (activeTimer) {
+                clearInterval(timerInterval);
+                activeTimer = null;
+                timerInterval = null;
+            }
+            DOCS.forEach(phase => phase.docs.forEach(doc => {
+                state[doc.id] = { done: false, elapsed: 0, completedAt: null };
+            }));
+            saveState();
+            render();
+        }
+
+        render();
+    </script>
+</body>
+</html>

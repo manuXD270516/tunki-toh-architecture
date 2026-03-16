@@ -1454,7 +1454,6 @@ services:
 | Documento | Descripcion | Ruta |
 |-----------|-------------|------|
 | Propuesta v3.4 (vigente) | 15 MS, endpoints, timeline, stack | [`migration-proposal-v3.md`](migration-proposal-v3.md) |
-| Propuesta v1 (historico) | Propuesta original 19→4 MS | [`migration-proposal-toh.md`](migration-proposal-toh.md) |
 | Indice completo | Hub de navegacion de toda la suite | [`as-is-repos/README.md`](as-is-repos/README.md) |
 
 > **Suite de Arquitectura Tunki TOH v3.4** — Ver [`as-is-repos/README.md`](as-is-repos/README.md) para el indice completo de documentacion.

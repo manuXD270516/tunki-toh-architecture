@@ -413,7 +413,7 @@ En la arquitectura v3 (migration-proposal-v3.md), `us-gateway-auth-foh` **deja d
 | [technical-guide-as-is.md](../../technical-guide-as-is.md) | 7.1 | Foundation lib y su dependencia con auth-foh |
 | [technical-guide-as-is.md](../../technical-guide-as-is.md) | 8 | Analisis transversal del ecosistema |
 | [migration-proposal-v3.md](../../migration-proposal-v3.md) | - | Propuesta v3: eliminacion de auth como servicio |
-| [migration-proposal-v2.md](../../migration-proposal-v2.md) | - | Propuesta v2: referencia de patrones de cache |
+| [implementation-guide.md](../../implementation-guide.md) | - | Patrones de cache (MultiLevelCache) |
 
 ### Archivos Fuente Clave
 
