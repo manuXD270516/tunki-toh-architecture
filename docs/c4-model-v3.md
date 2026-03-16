@@ -621,4 +621,4 @@ graph TB
 
 ---
 
-> **Suite de Arquitectura Tunki TOH v3.4** — Ver [`repos/README.md`](repos/README.md) para el indice completo de documentacion.
+> **Suite de Arquitectura Tunki TOH v3.4** — Ver [`as-is-repos/README.md`](as-is-repos/README.md) para el indice completo de documentacion.

@@ -1,4 +1,6 @@
-# Documentacion Tecnica por Repositorio — Ecosistema Tunki TOH
+# Documentacion Tecnica por Repositorio — Ecosistema Tunki TOH (AS-IS)
+
+> **⚠️ NOTA:** Esta carpeta contiene la documentacion de los **18 repositorios de la version antigua (AS-IS)**. La arquitectura TO-BE (v3.4) con **15 microservicios** se define en [`migration-proposal-v3.md`](../migration-proposal-v3.md).
 
 > **Fecha:** 2026-03-09
 > **Proposito:** Indice maestro de navegacion para los 18 documentos tecnicos individuales de cada repositorio del ecosistema Tunki TOH (Tarjeta de Credito SIP / Tarjeta OH).

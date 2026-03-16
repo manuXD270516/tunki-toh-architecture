@@ -1182,7 +1182,7 @@ R: Canary deployment con traffic split. Si error_rate > 0.5%, rollback automatic
 | **Modelo C4** | 5 niveles: Context, Container, Component, Code, Deployment | [`c4-model-v3.md`](c4-model-v3.md) |
 | **Matriz de Riesgos** | 16 riesgos con mitigacion, scoring, plan de monitoreo | [`risk-matrix-v3.md`](risk-matrix-v3.md) |
 | **Guia Tecnica AS-IS** | Analisis detallado de 18 repos (2251+ lineas) | [`technical-guide-as-is.md`](technical-guide-as-is.md) |
-| **Per-repo docs** | 18 documentos individuales por repositorio | [`repos/README.md`](repos/README.md) |
+| **Per-repo docs** | 18 documentos individuales por repositorio | [`as-is-repos/README.md`](as-is-repos/README.md) |
 | **Implementation Guide** | Patrones de codigo, scaffolding, shared libs | [`implementation-guide.md`](implementation-guide.md) |
 | **MongoDB Schemas** | Collections, indices, Change Streams, migracion | [`mongodb-schemas.md`](mongodb-schemas.md) |
 | **Propuesta v2 (referencia)** | MongoDB schemas, Outbox pattern, propuestas de reactividad | [`migration-proposal-v2.md`](migration-proposal-v2.md) |
@@ -1190,4 +1190,4 @@ R: Canary deployment con traffic split. Si error_rate > 0.5%, rollback automatic
 
 ---
 
-> **Suite de Arquitectura Tunki TOH v3.4** — Ver [`repos/README.md`](repos/README.md) para el indice completo de documentacion.
+> **Suite de Arquitectura Tunki TOH v3.4** — Ver [`as-is-repos/README.md`](as-is-repos/README.md) para el indice completo de documentacion.

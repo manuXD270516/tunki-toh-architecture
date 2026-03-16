@@ -25,7 +25,7 @@
 | 5 | [`risk-matrix-v3.md`](docs/risk-matrix-v3.md) | 16 riesgos con scoring, heatmap, plan de monitoreo | 601 |
 | 6 | [`presentation-guide-lt.md`](docs/presentation-guide-lt.md) | Presentacion para Leadership Team (AS-IS + TO-BE + Roadmap) | 1,193 |
 | 7 | [`technical-guide-as-is.md`](docs/technical-guide-as-is.md) | Analisis detallado de los 18 repos existentes | 2,251+ |
-| 8 | [`repos/README.md`](docs/repos/README.md) | Indice de 18 docs per-repo | 235 |
+| 8 | [`as-is-repos/README.md`](docs/as-is-repos/README.md) | Indice de 18 docs per-repo (version antigua) | 235 |
 
 ### Documentos de Referencia (Historicos)
 
@@ -52,8 +52,8 @@ tunki-toh-architecture/
 │   ├── migration-proposal-v2.md       ← Propuesta v2 (referencia)
 │   ├── migration-proposal-toh.md      ← Propuesta v1 (historico)
 │   ├── convention-ux-bs-pr.md         ← Referencia de convencion UX-BS-PR
-│   ├── repos/                         ← 18 docs individuales per-repo
-│   │   ├── README.md                  ← Indice de repos
+│   ├── as-is-repos/                   ← 18 docs per-repo (version antigua AS-IS)
+│   │   ├── README.md                  ← Indice de repos AS-IS
 │   │   ├── ux/                        ← 8 repos capa UX (BFF)
 │   │   ├── gateway/                   ← 6 repos capa Gateway
 │   │   ├── domain/                    ← 3 repos capa Domain
