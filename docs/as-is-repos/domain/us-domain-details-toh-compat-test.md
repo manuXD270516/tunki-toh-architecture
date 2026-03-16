@@ -128,40 +128,39 @@ pe.indigital.tunki.us_domain_details_toh/
 
 ## 4. Diagrama de Flujo
 
+### Test A: Sintaxis GitHub (triple backtick)
+
 ```mermaid
 sequenceDiagram
     participant UX as us-ux-details-toh
     participant DOM as us-domain-details-toh
-    participant FOH as FOH API (apis.tarjetaoh.com.pe)
+    participant FOH as FOH API
 
-    Note over UX: Post-validacion OTP - Feature SIP #05/#06
-
-    UX->>DOM: POST /domain/detail/toh/v1/card/data {otpId, cardDigits, mainCard}
-
+    UX->>DOM: POST /card/data
     Note over DOM: 1. CardDataController recibe request
-
     DOM->>DOM: CardDataServiceImpl.getData()
-    DOM->>DOM: CardRepositoryImpl.getDataCard()
-
-    Note over DOM: 2. Construye JWT firmado - ObfuscateJWT.execute(payload)
-
-    DOM->>DOM: buildEncryptedBody() - CardDataFohRequest
-
-    Note over DOM: 3. Prepara headers FOH - Authorization, codigo-canal, x-api-key
-
-    DOM->>FOH: POST /tarjetas/v1/tarjetas/verTarjeta {jwt}
-    FOH-->>DOM: codigo 0 OK, data: tokenEncode + dataEncode
-
-    Note over DOM: 4. AOP @FohResponseValidate - Valida codigo
-
-    DOM->>DOM: 5. Decrypter.decrypt(data) - AES+RSA
-
-    DOM->>DOM: 6. CardDataParser.toCardData()
-
-    DOM->>DOM: 7. Encrypter.encrypt(cardData) - Re-encripta con RSA del cliente
-
-    DOM-->>UX: CardData {number, expirationDate, cvv2, modality, token, ttl: 300}
+    DOM->>FOH: POST /tarjetas/v1/tarjetas/verTarjeta
+    FOH-->>DOM: codigo 0 OK
+    DOM->>DOM: Decrypter.decrypt + Encrypter.encrypt
+    DOM-->>UX: CardData encriptado
 ```
+
+### Test B: Sintaxis Azure DevOps Wiki (triple colon)
+
+::: mermaid
+sequenceDiagram
+    participant UX as us-ux-details-toh
+    participant DOM as us-domain-details-toh
+    participant FOH as FOH API
+
+    UX->>DOM: POST /card/data
+    Note over DOM: 1. CardDataController recibe request
+    DOM->>DOM: CardDataServiceImpl.getData()
+    DOM->>FOH: POST /tarjetas/v1/tarjetas/verTarjeta
+    FOH-->>DOM: codigo 0 OK
+    DOM->>DOM: Decrypter.decrypt + Encrypter.encrypt
+    DOM-->>UX: CardData encriptado
+:::
 
 ---
 
